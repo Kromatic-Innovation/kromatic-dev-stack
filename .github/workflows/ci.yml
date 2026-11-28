@@ -3,14 +3,14 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [develop, main]
 
 permissions:
   contents: read
 
 jobs:
   ci-required:
-    # The job name is the status check the main branch rules require.
+    # The job name is the status check the develop and main branch rules require.
     name: CI Required
     runs-on: ubuntu-latest
     steps:

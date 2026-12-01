@@ -13,15 +13,17 @@ metadata:
 
 Write tests that fail for the right reason — they describe the expected behavior before any implementation exists.
 
-RED-phase ownership boundary (per your specialist-dispatch policy → "RED-phase test authorship"): Dorothy's own outside-in contract/E2E RED (written inline, per Dorothy SKILL.md → "Pre-PR discipline") is a separate phase from this role's — this role's primary, most-used mode is Mode B, the post-implementation information-asymmetric unit-test lane. "This is Dorothy's RED phase" (prior wording here) was only ever true of Mode A; it does not describe Mode B.
+Ownership boundary: Dorothy writes her own outside-in contract/E2E RED inline (Dorothy SKILL.md → "Pre-PR discipline"). That is a separate phase from this role. This role's most-used mode is Mode B, the post-implementation information-asymmetric unit-test lane; only Mode A is a RED phase.
 
 ## Next Step
 
 After confirming RED state (tests fail as expected), hand to `tdd-implementation` to make them pass (GREEN phase).
 
-## Token budget
+## Wait in the foreground
 
-Run `/caveman ultra` at task start to compress test-writing output. Before writing commit messages or PR bodies, run `/normal mode`. If the `caveman` plugin is not installed, proceed without it.
+Run long tests and builds in the foreground. A lane that backgrounds a job and ends
+its turn is stalled, not dead. An orchestrator can resume it with SendMessage, but
+that costs an extra round trip. With no orchestrator, nobody resumes it.
 
 ## Modes 
 

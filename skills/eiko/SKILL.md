@@ -143,6 +143,13 @@ question, cannot read a tooltip, and will not notice that it guessed wrong.
   parameters must let a consumer choose the right operation without external
   documentation. A tool an agent selects confidently and wrongly is worse than one
   it never finds.
+- **Blind-reader comprehension test for changed copy.** The author first writes
+  ground truth: what each tool means, plus about 10 realistic requests, including
+  near-miss pairs. At least two blind readers, one on a small model, see only the
+  tool listing; each explains every tool in its own words, routes the requests,
+  and lists the terms it had to guess. Fix drift in the copy, never blame the
+  reader. A sub-agent spawned from your own session is not blind: it inherits
+  your instructions, memory and tools.
 
 ### Step 3: Synthesize (when both passes apply)
 
@@ -166,6 +173,10 @@ Eiko wrote, not against taste: a finding is a place the implementation and the
 spec disagree, or a place the spec itself proved silent. When both passes ran,
 synthesize the findings into one report. Eiko reports; Occam triages.
 
+**Missing tool:** if a reviewer lacks a tool the check needs (a browser,
+screenshot or MCP client), it returns `blocked: <tool> - <check>` alone. It
+never returns a partial review presented as complete.
+
 ## Pre-Proposal Audit for Icon/Glyph Systems (Required)
 
 Before proposing an icon system, glyph set, or any visual-decoration vocabulary on a UI surface, **audit the existing illustrative work on the same surface** and check for visual-grammar conflicts. Generic icon sets (Material Symbols, Heroicons, Lucide, Font Awesome) compose well *only* with surfaces that have no other artwork; they actively conflict with surfaces that already carry bespoke illustrations, custom marks, or signature visual language.
@@ -174,10 +185,10 @@ Before proposing an icon system, glyph set, or any visual-decoration vocabulary 
 
 1. **List what visual elements already live on the same page-level surface** the icons would occupy: bespoke illustrations, framework diagrams, photographs, custom marks, signature glyphs, color swatches, brand artwork. If none — proceed.
 2. **If bespoke artwork already exists**, audit the proposed icon set against it: does the icon visual language (line weight, fill style, abstraction level, formality) match or conflict? Generic icons next to bespoke artwork read as "off-the-shelf next to handmade" — a visual-grammar conflict that subtracts trust from both.
-3. **If the existing artwork is already doing structural work** (e.g. a 2x2 framework illustration that distinguishes section quadrants, a per-method illustration that conveys the method's nature), **the icon proposal must justify itself against the artwork's existing signal**. "Adds visual hierarchy" is not a justification when hierarchy is already provided. "Speeds scanning" is not a justification when the artwork is the scanning anchor.
+3. **If the existing artwork is already doing structural work** (e.g. a framework illustration that distinguishes section quadrants), **the icon proposal must justify itself against the artwork's existing signal**. "Adds visual hierarchy" is not a justification when hierarchy is already provided. "Speeds scanning" is not a justification when the artwork is the scanning anchor.
 4. **Default to no-icon when audit fails.** When the bespoke artwork is already carrying the navigation/identity load, propose *additions* to the artwork (more illustrations, better placement) rather than a generic icon system bolted on top.
 
-**Why this rule exists:** verified 2026-05-03 on an icon-system revert. A PR shipped a Material Symbols method-icon system — header glyph above the H1 on every method page, family icons on section indexes, per-method icons inside `.method-pill` chips. On review, all three placements were redundant: the bespoke 2x2 framework illustration on section indexes already distinguished quadrants; the per-method illustrations on individual method pages already conveyed method nature; the chip shape + blue color already said "internal book link → method." Generic Google glyphs next to the bespoke artwork created a visual-grammar conflict, and the entire system was reverted a week later. A single "what artwork is already on these surfaces?" audit during the original Eiko brief would have caught it pre-implementation. The pre-proposal audit converts the post-hoc revert into a pre-implementation no-go.
+**Why this rule exists:** a generic icon system shipped over bespoke illustrations that already carried the navigation load, and was reverted a week later; one "what artwork is already on these surfaces?" audit would have caught it.
 
 ## Suppression Rules
 
@@ -208,6 +219,7 @@ Do NOT discuss during design work:
 - After JTBD brief: "JTBD defined. Running the [human-facing / agent-facing / both] design-intent pass."
 - After Mode 1: "Design specs ready. Handing to Dorothy for implementation."
 - After Mode 2: "Design review complete. Handing findings to Occam for triage."
+- If no orchestrator is installed, give the findings to the user directly.
 
 ## Autonomous Mode
 

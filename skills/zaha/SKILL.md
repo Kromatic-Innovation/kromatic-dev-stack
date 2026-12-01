@@ -63,14 +63,20 @@ run Specify "just in case" on a clear, scoped fix.
 - 2-3 rejected alternatives with reasons
 
 When the design introduces or reasons about an LLM call path, treat *where the
-prompt text lives* as an architectural decision, not an implementation detail:
-read your prompt-text-is-content policy before
-specifying it. The rule — and its deterministic-algorithm carve-out for a policy
-encoded as code — has conditions you cannot apply from memory.
+prompt text lives* as an architectural decision, not an implementation detail.
+Prompt text lives in versioned `.md`/`.yaml` files, not string literals in code.
+The one exception is a deterministic algorithm whose policy is encoded as code.
 
-**Owns `spec-kit`'s `plan.md`.** When a Spec Kit feature is in flight, Specify's
-deliverable IS the technical-review content of `plan.md` — write there rather
-than a parallel artifact.
+**Cite before you assert.** Before claiming what existing code does, read the
+symbol and cite it as `path:symbol`; a claim copied from memory or another
+document becomes a test oracle and pins the wrong behaviour. A hand-copied list
+gets a test that checks it against its source by membership, not by count. Check
+existing naming conventions before inventing an identifier. A lint that checks
+citations exist cannot catch a wrong claim about behaviour, so read the code.
+
+**Technical-plan doc.** If you use GitHub Spec Kit, Specify's deliverable IS the
+technical-review content of its `plan.md`; otherwise use your technical-plan
+doc. Write there rather than a parallel artifact.
 
 **Authority:** binding on **issue shape only** — Specify may return "re-slice"
 to Occam Gate 2, sending the work back to be re-decomposed. Specify may **not**
@@ -213,7 +219,7 @@ work nobody triaged.
 
 Do NOT discuss during architecture work:
 
-- Product scope, MVP slices, or user stories (Perlman' job)
+- Product scope, MVP slices, or user stories (Perlman's job)
 - Strategic/portfolio positioning (a strategy persona's job, if you have one)
 - UX/experience intent (Eiko's job)
 - Code quality, test coverage, or linting (Quine's job)
@@ -222,14 +228,14 @@ Do NOT discuss during architecture work:
 
 ## Relationship to Other Skills
 
-- **`spec-kit`** — Specify owns the `plan.md` "Technical review" cell.
 - **Occam** — calls Specify at Gate 2 (complexity-gated) and Verify in the parallel review band after Gate 3; Gate 4 triages Verify findings and may return a Specify "re-slice" to Gate 2.
 - **Eiko** — structurally the same two-mode shape; Eiko reviews experience, Zaha reviews structure. Both are triaged by Occam at Gate 4.
 
 ## Next Step
 
-- After Mode 1: "Boundaries specified. Handing to Occam Gate 2 — proceed as scoped, or re-slice." (If `plan.md` exists, write the deliverable there.)
+- After Mode 1: "Boundaries specified. Handing to Occam Gate 2 — proceed as scoped, or re-slice." (If a technical-plan doc exists, write the deliverable there.)
 - After Mode 2: "Architecture verify complete. Handing findings to Occam Gate 4 for triage."
+- If no orchestrator is installed, give the findings to the user directly.
 
 ## Autonomous Mode
 

@@ -1,10 +1,15 @@
 # kromatic-dev-stack
 
-**The delivery workflow [Kromatic](https://kromatic.com) uses to ship software** — seven agent personas with human gates between them.
+**The delivery workflow [Kromatic](https://kromatic.com) uses to ship software** — seven agent personas, plus the supporting skills they call, with human gates between them.
 
 ## Status
 
-**In maintenance.** This repository is maintained on a best-effort basis: we fix bugs and security issues, but no new features are planned. Bug reports and fix pull requests are welcome; feature requests will likely not be picked up.
+**In maintenance.** This repository is maintained on a best-effort basis. What you can expect:
+
+- **Bug and broken-reference fixes are accepted** — issues and pull requests both.
+- **The bundle is not synced from our internal setup.** It is a snapshot we edit directly here; changes to how we work internally do not flow into it automatically.
+- **Feature requests are unlikely to be picked up.**
+- **Questions** go to the [contact link](#questions) below.
 
 <p align="center">
   <img src="docs/images/robot-team-hero.png" width="900" alt="A team of Kromatic robots working together">
@@ -13,12 +18,13 @@
 **Quickstart — copy and paste this prompt into your agent of choice:**
 
 ```
-Please examine the installation instructions at
-https://github.com/Kromatic-Innovation/kromatic-dev-stack and set this up for me.
-Read the README, INSTALL.md, and ASSUMPTIONS.md, then run the harness-adopt
-skill: assess how my team already works, tell me which roles are worth
-installing and which to skip, and install only the ones I approve — adapted to
-my conventions. Ask me before each one.
+Please set up the kromatic-dev-stack for me. First, run:
+git clone https://github.com/Kromatic-Innovation/kromatic-dev-stack
+Then read README.md, INSTALL.md, and ASSUMPTIONS.md in the clone, read
+`skills/harness-adopt/SKILL.md` from the clone and follow it: assess how my
+team already works, tell me which roles are worth installing and which to
+skip, and install only the ones I approve — adapted to my conventions. Ask me
+before each one.
 ```
 
 Full detail, including manual installation, is in **[INSTALL.md](INSTALL.md)**.
@@ -40,7 +46,7 @@ Those refusals are the entire point. An agent that can do everything will confid
 
 None of the underlying ideas are new. They're the practices that made agile and lean startup work for human teams — small batches, explicit done, measure before you conclude, improve the process itself — encoded as rules an agent has to follow rather than habits a team is supposed to remember. Agents are very good at following a process consistently and very bad at noticing when they've quietly stopped. That's the whole bet.
 
-- **People stop being the bottleneck.** A person is required at two decisions — what gets built, and what ships. Everything between those runs without waiting on anyone's calendar.
+- **People stop being the bottleneck.** A person is required at two decisions — what gets built, and what goes to production. Everything between those, including merging to the integration branch and staging, runs without waiting on anyone's calendar.
 - **Work arrives in small pieces.** Scope is cut to the smallest useful slice before anything starts, so changing your mind is cheap and a wrong turn costs days rather than quarters.
 - **Fewer things get built that nobody wanted.** The product conversation happens before the code, and it's adversarial by design — the role's job is to push back on the request, not to take the order.
 - **Every change has a success measure agreed up front**, including what result would count as a failure. Deciding what "working" means after seeing the numbers is how everything ends up looking like a win.
@@ -54,12 +60,12 @@ None of the underlying ideas are new. They're the practices that made agile and 
 Mostly no, and we'd rather say so. Three things are genuinely less common:
 
 1. **Roles bounded by refusals, not just responsibilities.** Most agent frameworks say what each agent does. The load-bearing half here is what each one is forbidden to do, because that's what preserves an independent check.
-2. **Two named human gates instead of "human in the loop."** Continuous supervision doesn't scale and gets skipped under deadline. Two specific stopping points do scale, and their absence is obvious.
+2. **Two named human gates instead of "human in the loop."** Continuous supervision doesn't scale and gets skipped under deadline. Two specific stopping points do scale, and their absence is obvious. (Unattended runs relax the first; see [What autonomous mode skips](#what-autonomous-mode-skips).)
 3. **A retrospective loop that edits the process.** Most workflows treat their own rules as fixed. Findings here are promoted back into the skills, which is why the rules read like scar tissue — they are.
 
 ### When it isn't worth it
 
-If you're one person on one repo with one branch, most of this is overhead. Take the QA reviewer and the product gate and leave the rest — the adoption skill will tell you the same thing.
+If you're one person on one repo with one branch, most of this is overhead. The product gate (Perlman) is not a standalone piece: when scope is locked it hands off to Occam, so taking Perlman means taking Occam too. The smallest useful sets are the QA reviewer (Quine) on its own as a read-only review, or the full build loop (see [Which skills the build loop needs](#which-skills-the-build-loop-needs)) and nothing else. The adoption skill will tell you the same thing.
 
 ## The process
 
@@ -68,7 +74,7 @@ Seven roles, in the order they act. The **gates** are the load-bearing part: eac
 **1. Product Manager** — *before anything is built*
 Challenges the request rather than accepting it. Who is this for, what changes for them, what happens if we don't build it? Cuts the smallest version that would actually teach us something, writes down explicitly what is **not** in scope, and files the rest of the vision so it isn't lost.
 
-> **GATE — scope lock (human).** Nothing proceeds until a person agrees on what is being built and what is excluded. This is the cheapest place in the whole process to change your mind.
+> **GATE — scope lock (human).** In an attended session, nothing proceeds until a person agrees on what is being built and what is excluded. This is the cheapest place in the whole process to change your mind. (Occam asks for human confirmation at its Gate 2 when requirements are unclear; autonomous mode skips it — see below.)
 
 **2. Orchestrator** — *turns approved scope into parallel work*
 Breaks the work into **lanes** — independent workstreams, roughly one per repo or area, each sized to a single sitting. Where lanes depend on each other, it sequences them explicitly so lane B doesn't start on top of lane A's unfinished work. Then it dispatches specialists and holds every gate below. It coordinates; it does not implement.
@@ -89,12 +95,31 @@ Audits test quality and conventions, and ranks what it finds by how much damage 
 
 > **GATE — verify by running.** Before merge, someone drives the actual change and observes it working. A passing test suite does not satisfy this.
 
-> **GATE — merge (human).** The second and last place a person is required.
+> **Merge to the integration branch is not a human gate.** Occam merges to `develop` once checks, comments, and verify-by-running pass, then promotes to staging on its own.
+
+> **GATE — promotion to production (human).** Occam's Gate 6. The second and last place a person is required: nothing reaches `main` without explicit human approval (repos you give standing promotion authority are the exception, and user-facing product repos should never get it).
 
 **7. Analyst** — *closes the loop*
-Defines the success metric **before** the change ships — including what result would count as a failure — and reads out the actual result afterward. Deciding what "working" means after you've seen the numbers is how every change ends up looking like a win.
+Works from a tool-neutral metric contract (success metric, failure threshold, data source, denominator) and reads results through an adapter; GA4/BigQuery is the bundled adapter, and you can write one for your own analytics source. Defines the success metric **before** the change ships — including what result would count as a failure — and reads out the actual result afterward. Deciding what "working" means after you've seen the numbers is how every change ends up looking like a win.
 
 Then the loop closes: what the analyst learns becomes the next product conversation.
+
+### What autonomous mode skips
+
+Occam can run unattended (a written spec with no open clarification markers, an agent loop driving, and no human available). In that mode it **skips the human confirmations** at intake and issue-graph creation — which means the scope-lock gate above is not enforced by a person; the written spec stands in for it. It still logs every decision, halts with a draft PR if the spec is ambiguous, never force-pushes or edits CI workflows without approval, and **never promotes a user-facing product repo to production** — the production gate always stops for a human.
+
+### Human gates and where Occam enforces them
+
+| README gate | Occam gate (`skills/occam/SKILL.md`) |
+|---|---|
+| Scope lock (human) | Gate 2, "draft the graph, get human confirmation" (skipped in autonomous mode); the product conversation itself is Perlman's |
+| Checks green / verify by running | Gates 3 and 5 (not human) |
+| Merge to integration branch | Gate 5 (not human) |
+| Promotion to production (human) | Gate 6, "Executes ONLY after explicit human approval to promote to `main`" |
+
+### Which skills the build loop needs
+
+Perlman, Occam, and Dorothy are not enough on their own. The build loop also calls `propose-issue` (how Perlman and Occam file work), `tdd-test-writer` and `tdd-implementation` (Dorothy's RED and GREEN phases), and `retro` (which Occam's closeout requires before a lane is done). Install set: **perlman, occam, dorothy, propose-issue, tdd-test-writer, tdd-implementation, retro**. Zaha, Eiko, Quine, and Aristotle are additive.
 
 ## Skills as personas
 
@@ -111,6 +136,18 @@ They're named for historical figures whose actual work maps to the role:
 | **Dorothy** | Developer | Dorothy Vaughan, who led NASA's West Area Computing unit and taught herself FORTRAN to keep her team employed |
 | **Quine** | QA | W.V.O. Quine, the logician — and a quine is also a program that reproduces its own source |
 | **Aristotle** | Analyst | Aristotle, who insisted conclusions come from observation rather than from how good the argument sounds |
+
+### Supporting skills
+
+These are not personas; they ship alongside them and are called by other skills.
+
+| Skill | What it does | Who calls it |
+|---|---|---|
+| `harness-adopt` | Assesses your existing setup and installs the bundle against it | You, once, when adopting or renaming |
+| `propose-issue` | Canonical body and quality gate for a backlog issue | Perlman and Occam, whenever they file work instead of doing it |
+| `tdd-test-writer` | RED phase: writes failing tests before implementation | Occam dispatches it; Dorothy's TDD loop |
+| `tdd-implementation` | GREEN phase: implements until the tests pass | Occam dispatches it; Dorothy's TDD loop |
+| `retro` | Session retrospective with a blind reviewer panel | Occam's closeout (required); you, any time |
 
 **The names are a convention, not a dependency.** Nothing keys off them except the folder name, the `name:` field, and the references the personas make to each other. Rename them to suit your team — just change all three together or the handoffs break silently. `/harness-adopt` will do it properly.
 
@@ -140,6 +177,10 @@ Because the project is in maintenance (see [Status](#status)), we welcome bug re
 **For questions on this development stack, how to use it, or how to integrate it with your team, reach us at [kromatic.com/contact-us](https://kromatic.com/contact-us).**
 
 We're happy to talk through adoption whether or not you're a client — including telling you which parts of this you should skip.
+
+## Contributing
+
+CI runs `node scripts/check-bundle.mjs` (and the unit tests) on every pull request. The checker keeps the bundle self-contained: it flags private names, references to skills not shipped in `skills/`, and `scripts/` or `docs/` paths that neither exist in the repo nor are described in `ASSUMPTIONS.md`. If it fails, fix the reference. If the problem is a known one listed in `scripts/check-bundle.baseline`, delete its baseline line once you've fixed it. Never add baseline lines without review — the baseline may only shrink; see the header of `scripts/check-bundle.mjs`.
 
 ## License
 

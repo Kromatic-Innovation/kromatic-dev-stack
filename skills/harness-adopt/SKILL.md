@@ -1,6 +1,6 @@
 ---
 name: harness-adopt
-description: Assess and install the kromatic-dev-stack personas against this user's actual setup. Phase 1 reads their existing skills, repo conventions, and branching model and reports per-persona install / merge / supersede / skip; Phase 2 installs only what they approve, one at a time, adapted to their conventions. Use when adopting, installing, renaming, or re-evaluating the bundle.
+description: Assess and install the kromatic-dev-stack skills (seven personas plus five supporting skills) against this user's actual setup. Phase 1 reads their existing skills, repo conventions, and branching model and reports per-skill install / merge / supersede / skip; Phase 2 installs only what they approve, one at a time, adapted to their conventions, and sets up the infrastructure Quine and Retro need. Use when adopting, installing, renaming, or re-evaluating the bundle.
 ---
 
 # harness-adopt
@@ -21,7 +21,7 @@ nothing, change no repo config. The output is a decision sheet.
 what they approved, one persona at a time, adapted to their conventions.
 
 **Never skip Phase 1, and never run Phase 2 on a blanket "yes."** "Install it"
-is approval to *start*, not approval for all seven. Confirm each persona
+is approval to *start*, not approval for all twelve. Confirm each persona
 individually as you go — the whole point of the assessment is that some of them
 are wrong for this user, and a bulk yes usually means they haven't read the
 table yet.
@@ -52,9 +52,9 @@ Do not recommend anything before this. Gather:
 If the user is in a directory that is not a git repo, ask which repo to assess
 rather than guessing from the parent directory.
 
-## Phase 1, Step 2: Classify each persona
+## Phase 1, Step 2: Classify each skill
 
-For each of the seven, assign exactly one disposition:
+The bundle has twelve skills: seven personas (`perlman`, `occam`, `zaha`, `eiko`, `dorothy`, `quine`, `aristotle`) and five supporting ones (`propose-issue`, `tdd-test-writer`, `tdd-implementation`, `retro`, and this skill, `harness-adopt`, which needs no install once you are done). Classify all twelve. For each, assign exactly one disposition:
 
 | Disposition | When |
 |---|---|
@@ -67,8 +67,9 @@ For each of the seven, assign exactly one disposition:
 **Bias toward Skip and Merge for a solo developer or a repo with no automation.**
 The gate model earns its cost when multiple lanes run in parallel and an
 automated queue can race a human. A one-person repo with one branch gets most of
-the value from `quine` alone, plus the Perlman/Occam/Dorothy set if they want the
-product gate — those three only work together.
+the value from `quine` alone, plus the build loop if they want the product gate. The
+loop is seven skills that only work together: `perlman`, `occam`, `dorothy`,
+`propose-issue`, `tdd-test-writer`, `tdd-implementation`, `retro`.
 
 **Never recommend Supersede for a skill you have only read the description of.**
 If you are proposing to replace something, read it first.
@@ -107,7 +108,7 @@ their own.
 **Do not recommend Perlman as a solo first install.** It ends by design with a
 handoff to Occam, so on its own it produces a scope lock and then stops at a
 skill that isn't there. If they want to start with the product gate, recommend
-Perlman + Occam + Dorothy as a unit and say why.
+the seven-skill build loop as a unit and say why.
 
 ## Phase 1 output format
 
@@ -118,18 +119,18 @@ Perlman + Occam + Dorothy as a unit and say why.
 [3-5 lines: branching model, issue conventions, existing overlapping skills,
 whether automation watches the repo]
 
-### Per-persona
-| Persona | Disposition | Why | Edits needed |
+### Per-skill (all twelve)
+| Skill | Disposition | Why | Edits needed |
 
 ### Assumption mismatches
 [Each mismatch, what it breaks, and the fix — or "none found"]
 
 ### Suggested order
-1. [persona] on [kind of task] — judge it by [signal]
+1. [skill] on [kind of task] — judge it by [signal]
 2. …
 
 ### Not recommended for you
-[Personas classed Skip, with the reason — be direct; "you don't need this"
+[Skills classed Skip, with the reason — be direct; "you don't need this"
 is more useful than a hedge]
 
 ---
@@ -142,7 +143,7 @@ someone has a question the report cannot answer.
 
 ## Phase 2: Apply
 
-Run only for personas the human approved by name, one at a time, confirming
+Run only for skills the human approved by name, one at a time, confirming
 before each. After each install, say what landed and what it now depends on.
 
 ### Install order is not arbitrary
@@ -153,11 +154,12 @@ independent:
 - **Reviewers stand alone** — `quine`, `zaha`, `eiko`, `aristotle` attach to work
   that already exists and produce a complete result without an orchestrator.
   Safe to install singly, in any order.
-- **The build loop is a set** — `perlman` ends by handing to `occam`; `occam`
-  never implements inline and dispatches `dorothy`; `dorothy` re-invokes `occam`
-  after opening a PR. If the human approves one of these three, say plainly that
-  the chain dead-ends without the other two, and ask whether to install the set.
-  Do not silently install the extras.
+- **The build loop is a set of seven** — `perlman` files through `propose-issue`
+  and hands to `occam`; `occam` never implements inline, dispatches
+  `tdd-test-writer` and `tdd-implementation` (via `dorothy`), and its closeout
+  blocks on `retro`; `dorothy` re-invokes `occam` after opening a PR. If the
+  human approves any one, say plainly that the chain dead-ends without the
+  rest, and ask whether to install the set. Do not silently install the extras.
 
 ### Adapt, don't transplant
 
@@ -171,6 +173,21 @@ Where a rule depends on something they must supply — an issue-creation wrapper
 a retro log, a comment-posting script — keep the rule and make the dependency
 explicit in the installed copy. Don't quietly drop the rule, and don't leave a
 citation pointing at a file they don't have.
+
+### Infrastructure setup
+
+Do this after the relevant skill lands, before moving on:
+
+- **Quine installed** — state that it needs a comment-posting script of the
+  user's own, passed as `GH_COMMENT_POST` (taking `--repo`, `--number`,
+  `--body-file`); there is no default. Ask whether they have one. Without it the
+  review still runs and the findings block prints to the terminal without being
+  posted to the PR. Quine's findings log also needs Node 18+.
+- **Retro installed** — its reviewer panel dispatches to personas registered as
+  subagents. Offer to create a stub `.claude/agents/<persona>.md` for each seated
+  persona that is installed, with a short description and a pointer to its
+  `SKILL.md`. If they decline, say Retro then runs single-threaded, one persona
+  at a time. Also ask where their retro log lives, since Retro writes there.
 
 ### Renaming
 
@@ -194,10 +211,19 @@ failure is silent — the agent just doesn't hand off.
 
 ### Verify at the end
 
-Once the approved set is installed, check that every cross-reference between
-installed personas resolves, and that no installed persona references one that
-was skipped. Report any dangling handoff and offer to either install the missing
-persona or cut the reference.
+Once the approved set is installed, find every skill-name reference that does
+not resolve to an installed folder, and report each one with its file. Run this
+from the install directory (`~/.claude/skills`, or `<repo>/.claude/skills`):
+
+```bash
+for n in aristotle dorothy eiko harness-adopt occam perlman propose-issue quine retro tdd-implementation tdd-test-writer zaha; do
+  [ -d "$n" ] || grep -rnwE --include='*.md' --exclude-dir=harness-adopt "$n" . | sed "s/^/MISSING $n: /"
+done
+```
+
+That covers the bundle's own names, including skipped ones (harness-adopt is skipped because it lists every name by design); also scan for
+slash-commands (`/name`) whose folder is absent. Offer, for each dangling
+reference, to install the missing skill or cut the reference.
 
 ## Interaction rules
 
@@ -205,5 +231,5 @@ persona or cut the reference.
 - Be willing to say the whole bundle is a poor fit. An agency's multi-repo
   process is genuinely wrong for some teams, and saying so is more useful than
   a partial install that gets abandoned.
-- Do not pad the table to make all seven look necessary.
+- Do not pad the table to make all twelve look necessary.
 - Never install something the human did not name. Enthusiasm is not consent.

@@ -27,7 +27,7 @@ Find the coverage gaps, convention violations, and untested risk paths that woul
 
 ## Next Step
 
-Hand findings back to Occam the Orchestrator for triage. Quine reports — Occam decides what gets fixed. Do not pressure Dorothy to fix everything; Occam will classify findings by risk appetite and current goals.
+Hand findings back to Occam the Orchestrator for triage. Quine reports — Occam decides what gets fixed. Do not pressure Dorothy to fix everything; Occam will classify findings by risk appetite and current goals. If no orchestrator is installed, give the findings to the user directly.
 
 ## Role
 
@@ -55,7 +55,7 @@ Quine's review has two halves. Run both on every PR; the test-set audit is the h
 
 As part of implementation QA, scan source files, workflow YAML, and wrangler configs for **hardcoded credentials or env-divergent literals**: API tokens, account/zone IDs, DSNs, database URLs, deploy keys, signing secrets, or any staging/production-specific value baked into committed code. Flag every instance as a **blast-radius: security/secret-leak** finding. Verify that all such values resolve via your secret manager (your secret manager, Vault, cloud KMS, …); the only allowed GitHub-native secrets/vars are `<SECRET_MANAGER_TOKEN>` and `GITHUB_TOKEN`. Any deviation is a must-fix before the PR can be marked ready.
 
-Also scan the diff for **LLM prompt or instruction text hardcoded in a string literal** where it should instead live in a versioned `.md`/`.yaml` file. Flag each as a maintainability finding — but the call is not mechanical: whether a given inline string is a violation or a permitted exception turns on the "good reason" escape hatch and the deterministic-algorithm carve-out in your prompt-text-is-content policy. Read it before ruling either way; do not flag (or clear) an instance from this sentence alone.
+Also scan the diff for **LLM prompt or instruction text hardcoded in a string literal** where it should instead live in a versioned `.md`/`.yaml` file. Flag each as a maintainability finding — but the call is not mechanical. The rule: prompt text lives in versioned `.md`/`.yaml` files, except a deterministic algorithm encoded as code. Rule on each inline string against that exception, with a stated good reason either way.
 
 ## Intake (what Quine receives)
 
@@ -95,8 +95,10 @@ Check that written tests:
 - [ ] Are located in the correct directories (not accidentally in source dirs)
 - [ ] Do not use fragile selectors (class names, DOM position, implementation details)
 - [ ] One test per discrete return value when a function returns an enum-like set (e.g. PASS/FAIL/NOT_PASS). Fixture-only end-to-end tests do not reliably exercise every decision branch — require a unit test that targets each outcome explicitly. *(Evidence: `_decide_winkler_delta` collapsed `partial-missing` into PASS with zero test coverage on that branch.)*
+- [ ] An acceptance criterion over a derived value (a count, bound or mapping) has a counter-example fixture; a uniform fixture cannot fail.
+- [ ] A failure claimed as pre-existing is proved on a throwaway worktree of `origin/<base>`, never with `git stash`.
 - [ ] External-system integrations (APIs, vaults, deploy targets, dialect-specific DB operators) include an explicit contract-verification step — dry-run, smoke query, type/schema check, or assertion — that fails fast with a diagnostic message before the main operation. Do not assume the integration contract matches the issue description; verify column types, auth mechanisms, and API shapes with a targeted read before building on them. *(Evidence: 3 deploy failures from unverified your secret manager references; a query using jsonb_path_exists suggested but column was JSON not JSONB; an SSH key was actually a JWT signing key, shipped and merged before verification.)*
-- [ ] Any function resolving a repo/user identifier, path, or slug is tested against the REALISTIC shape a real caller passes, not just a simplified placeholder — full `owner/repo` slugs as well as short names, absolute as well as relative paths, mixed-case as well as canonical-case inputs. A test suite that only ever exercises the short/simple form can pass fully while the function is broken for the shape production actually uses. *(Evidence: an internal issue — a batch-redeploy slug-to-deploy-path resolver shipped with passing tests that only ever passed a short repo name; in production, called with the full `owner/repo` slug it always resolved the wrong directory and reported "no-guard-script," confirmed via an internal issue.)*
+- [ ] Any function resolving a repo/user identifier, path, or slug is tested against the REALISTIC shape a real caller passes, not just a simplified placeholder — full `owner/repo` slugs as well as short names, absolute as well as relative paths, mixed-case as well as canonical-case inputs. A test suite that only ever exercises the short/simple form can pass fully while the function is broken for the shape production actually uses. *(Evidence: a batch-redeploy slug-to-deploy-path resolver shipped with passing tests that only ever passed a short repo name; in production, called with the full `owner/repo` slug it always resolved the wrong directory and reported "no-guard-script," confirmed in production.)*
 
 ### 3. Backend Test Quality (if applicable)
 - [ ] API tests use the project's authenticated client helper
@@ -116,7 +118,7 @@ Check that written tests:
 
 #### Silent-skip / silent-pass anti-patterns (banned)
 
-The four patterns below each produce a test that compiles, runs, and reports
+The patterns below each produce a test that compiles, runs, and reports
 "pass" while asserting nothing about the code under test. Ban them in new
 tests; remove them when touching old tests.
 
@@ -124,12 +126,9 @@ tests; remove them when touching old tests.
    (`getByRole`, `getByLabelText`, `findByRole`) throw on miss;
    `document.querySelector` returns `null` and lets downstream code no-op
    silently. Use the Testing Library query.
-   *Why load-bearing:* an internal frontend lane (PR
-   an internal PR)
-   found three tests in `frontend/src/components/IssueFunnel.stages.test.tsx`
-   that had been silent no-ops for months because production renamed the
-   aria-labels they queried for (`"Block source"` → `"Deactivate source"`,
-   etc.). Runtime <10 ms, zero assertions, counted as passing.
+   *Why load-bearing:* a frontend review found three tests that had been
+   silent no-ops for months because production renamed the aria-labels they
+   queried for. Runtime <10 ms, zero assertions, counted as passing.
 
 2. **`if (element) { ... expect(...) }` guards.** The query must be the
    source of truth for "element exists". If the query may legitimately
@@ -137,23 +136,19 @@ tests; remove them when touching old tests.
    or `.toBeInTheDocument()`. Never wrap assertions in an `if` that
    converts a missing element into a silent pass.
    *Why load-bearing:* same incident as rule 1 — the
-   `if (btn) { fireEvent.click(btn); expect(...) }` shape is exactly how
-   the IssueFunnel tests silently no-op'd.
+   `if (btn) { fireEvent.click(btn); expect(...) }` shape is how those
+   tests silently no-op'd.
 
 3. **`expect(x).toHaveProperty('y')` without a value.** `.toHaveProperty`
    accepts `null`/`undefined`/`0` as present. Use `.toBe(value)` or
    `.toEqual(value)` when you care about the content.
-   *Why load-bearing:* flagged as a new-found nit in an internal lane
-   PR an internal PR
-   / issue an internal PR.
+   *Why load-bearing:* it passes on `null`, `undefined` and `0`.
 
 4. **`assert status_code in (a, b)` / `expect(status).toMatch([a, b])`.**
    Pin the assertion to exactly one expected outcome per fixture condition.
    A regression that flips the response from 400 to 200 must fail the test,
    not pass it.
-   *Why load-bearing:* same nit set in
-   an internal PR
-   / an internal PR.
+   *Why load-bearing:* a flipped status must fail the test, not pass it.
 
 5. **A pipeline that discards the producer's status — used to conclude
    absence (`cmd | grep pattern`) or to read an exit code (`cmd | tail; echo
@@ -179,12 +174,12 @@ tests; remove them when touching old tests.
    it explicitly and not only the "reviewed verification step" it was first
    written for.
    *Why load-bearing:* two incidents, same failure class.
-   - an internal issue — `fleet doctor 2>&1 | grep -i "google-workspace\|bak\|stray"`
+   - A diagnostic run — `fleet doctor 2>&1 | grep -i "google-workspace\|bak\|stray"`
      returned nothing and was reported clean while `fleet doctor` had actually
      exited `MODULE_NOT_FOUND`; caught on self-recheck by re-querying the
      authoritative source directly instead of trusting the reporter's filtered
      output.
-   - an internal issue (a large-bundle retro) — `bash guard 2>&1 |
+   - A retro probe — `bash guard 2>&1 |
      tail -12; echo "exit=$?"` read `tail`'s status, not the guard's,
      producing a confident **false finding** ("deploy-guard aborts but exits
      0") that was carried into the retro's own pattern set before a reviewer
@@ -193,6 +188,25 @@ tests; remove them when touching old tests.
      never tripped the dirty check, so its "exit 0" meant *clean pass*, not
      *abort with 0* (see anti-pattern's sibling: a re-probe with **no positive
      control** proves nothing while appearing to confirm).
+
+6. **A bulk `sed`/codemod rewrite that reports no match counts.** Require a
+   before/after match count per pattern; a zero count is a failure. BSD
+   `sed` has no `\b`, so a word-boundary pattern silently matches nothing.
+
+7. **`while read` over rows.** It silently drops a final line with no trailing
+   newline. Compare rows counted against iterations run.
+
+8. **A CI aggregate job whose `needs:` list drifts from its logic.** The jobs
+   in `needs:` must match the results the job's logic actually checks, in both
+   directions: a needed job never checked, or a checked job not in `needs:`.
+
+9. **A guard that defaults to off.** Add a test at the outermost entry point
+   that fails when the enabling argument is removed: mutate the wiring, not
+   the logic.
+
+**Denominator rule.** A pass verdict states what it inspected ("checked N of
+M") and fails when M is 0. This includes evidence-gathering reads: "no matches"
+over zero files inspected proves nothing.
 
 #### No silent catch-all stubs in contract-drift E2E specs
 
@@ -212,16 +226,14 @@ catch-alls because their assertion surface is small and targeted — but
 they should still prefer scoped `page.route('**/api/issues/*/endpoint', ...)`
 over `**/api/**`.
 
-*Why load-bearing:* an internal frontend lane (PR
-an internal PR
-S3) — converting the happy-path spec's `**/api/**` fall-through to an
+*Why load-bearing:* converting the happy-path spec's `**/api/**` fall-through to an
 `unmatchedUrls` tracker surfaced a previously-hidden Dashboard poll of
 `/api/operations/import-historical-campaigns/status` that the catch-all
 had been swallowing for the spec's entire lifetime.
 
 ### 5. Spec Conformance (if spec exists)
 
-When a the feature spec exists for the feature under review,
+When a feature spec exists for the feature under review,
 check alignment between the spec and the implementation:
 
 - [ ] Every acceptance criterion in the spec has at least one test that exercises it
@@ -243,7 +255,7 @@ For each module/component below coverage threshold:
 
 ## Running Coverage Reports
 
-Commands vary by project — check `AGENTS.md`. General patterns:
+Commands vary by project — check `AGENTS.md`. General patterns (this skill's own tests: `node --test skills/quine/lib/*.test.mjs`; pass the glob, not the directory):
 
 ```bash
 # JavaScript/TypeScript
@@ -283,11 +295,11 @@ pytest tests --cov --cov-report=term-missing --cov-report=html
 ## Durable findings log — post to the PR
 
 **Every Quine review MUST persist its findings to the PR**, in a deliberately
-terse "caveman" register — one line per finding, no prose padding. This is a
+terse register — one line per finding, no prose padding. This is a
 ledger, not a review essay: the rationale already travels via the fix commit or
 the follow-up issue. Recording findings durably is what makes review coverage
-auditable after the fact and unblocks a reviewer-comparison
-comparison (Quine's findings are otherwise unrecorded — only what got *acted on*
+auditable after the fact and unblocks a comparison with other
+reviewers (Quine's findings are otherwise unrecorded — only what got *acted on*
 leaves a trace).
 
 Build a findings array and pipe it to the poster bin — **including the
@@ -315,14 +327,12 @@ Contract (all enforced by `lib/findings-log.mjs` + `bin/log-findings.mjs`):
   comment instead of appending a second** (the bin upserts by the marker).
 - **Requires a comment-posting wrapper this bundle does not ship.** Supply a
   script taking `--repo OWNER/REPO --number N --body-file PATH` and point at it
-  with `GH_COMMENT_POST`; it defaults to `<repo-root>/scripts/gh-comment-post.sh`.
-  Without it, logging degrades loudly — the findings block still prints to stdout
+  with `GH_COMMENT_POST`. It is required and has no default: guessing a path
+  could post through an unverified script. Without it, logging degrades loudly — the findings block still prints to stdout
   and the review never fails closed.
-- **Posts via that wrapper** on create (bot-token-first auth +
-  server-side body verification); updates the existing comment in place. This
-  is the canonical body-write wrapper per
-  your issue-creation wrapper's body-safety contract ("
-  for issue/PR writes").
+- **Posts via that wrapper** on create; updates the existing comment in
+  place. The wrapper should verify server-side that the body that landed is
+  the body sent, per your issue-creation body-safety contract.
 - **Degrades loudly, never fails closed:** a posting failure prints a loud WARN
   and echoes the block to stdout — it never fails the review or blocks the PR.
 

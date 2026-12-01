@@ -14,10 +14,6 @@ skills/perlman/sub-skills/constraints/SKILL.md	unshipped-skill	repo-planning-cyc
 skills/perlman/sub-skills/experiment-design/SKILL.md	uncontracted-path	docs/experiment-lanes.md
 skills/quine/SKILL.md	unshipped-skill	caveman
 skills/quine/lib/findings-log.mjs	unshipped-skill	caveman
-skills/retro/SKILL.md	uncontracted-path	scripts/gh-issue-ready.sh
-skills/retro/SKILL.md	uncontracted-path	scripts/propose-principle.mjs
-skills/retro/SKILL.md	uncontracted-path	scripts/retro-lock.sh
-skills/retro/SKILL.md	unshipped-skill	retro-consolidation
 skills/tdd-implementation/SKILL.md	unshipped-skill	caveman
 skills/tdd-test-writer/SKILL.md	unshipped-skill	caveman
 skills/zaha/SKILL.md	unshipped-skill	spec-kit

@@ -104,6 +104,8 @@ Works from a tool-neutral metric contract (success metric, failure threshold, da
 
 Then the loop closes: what the analyst learns becomes the next product conversation.
 
+For one invented feature walked through every role and gate, with the artifact at each step, see [docs/example-feature.md](docs/example-feature.md).
+
 ### What autonomous mode skips
 
 Occam can run unattended (a written spec with no open clarification markers, an agent loop driving, and no human available). In that mode it **skips the human confirmations** at intake and issue-graph creation — which means the scope-lock gate above is not enforced by a person; the written spec stands in for it. It still logs every decision, halts with a draft PR if the spec is ambiguous, never force-pushes or edits CI workflows without approval, and **never promotes a user-facing product repo to production** — the production gate always stops for a human.

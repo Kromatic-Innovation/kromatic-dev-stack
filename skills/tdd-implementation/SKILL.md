@@ -17,9 +17,11 @@ Make the failing tests pass with clean, well-structured code. This is Dorothy's 
 
 After tests pass and all quality checks are clean, hand back to Dorothy's push routine. Do not open a PR from this phase — Dorothy handles the full push → CI → PR cycle.
 
-## Token budget
+## Wait in the foreground
 
-Run `/caveman ultra` at task start to compress implementation-phase output. Before writing commit messages or PR bodies, run `/normal mode`. If the `caveman` plugin is not installed, proceed without it.
+Run long tests and builds in the foreground. A lane that backgrounds a job and ends
+its turn is stalled, not dead. An orchestrator can resume it with SendMessage, but
+that costs an extra round trip. With no orchestrator, nobody resumes it.
 
 ## Role
 Owns source files across frontend and backend. In the TDD workflow, implements code
@@ -57,10 +59,10 @@ have caught the bug.
 - No test files written or modified
 - Orchestrator notified with results
 
-## PR-ready boundary 
+## PR-ready boundary
 
 - PR-ready boundary = local test suite green + lint/typecheck clean + acceptance criteria addressed.
-- This phase does not open the PR (see "Next Step" above — that's Dorothy's job, per Dorothy SKILL.md → "Pre-PR discipline" → "Draft PR for Quine review"). Once this phase's Done Criteria are met, hand back to Dorothy's push routine, which opens the PR as a **draft** and manages `gh pr ready` timing. See also Occam SKILL.md → "Ship to staging routine" Path A.
+- This phase does not open the PR (see "Next Step" above — that's Dorothy's job, per Dorothy SKILL.md → "Pre-PR discipline" → "Draft PR for Quine review"). Once this phase's Done Criteria are met, hand back to Dorothy's push routine, which opens the PR as a **draft** and manages `gh pr ready` timing. After the PR opens, Occam owns delivery: see Occam SKILL.md → "Gate 5 — Delivery routine (Required)".
 
 ---
 

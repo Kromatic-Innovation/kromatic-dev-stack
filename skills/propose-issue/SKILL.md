@@ -32,6 +32,14 @@ What is wrong or missing, and what it costs. Concrete and observable — name th
 symptom a reader could go verify, not the abstraction. If the problem was found
 by a specific failure, describe the failure.
 
+State only what was observed. Evidence, including the file paths it cites, belongs
+here and in Context; Plan stays free of file paths (see Drift gates):
+
+- A claim about behaviour cites command output, or is marked **hypothesis**.
+- A claim that something does not exist names where you looked.
+- A count carries the command that re-derives it and a date. Acceptance criteria
+  re-run that command instead of checking a fixed number.
+
 ## Why it matters
 
 Who is affected and what changes for them once this lands. An issue that cannot
@@ -49,6 +57,10 @@ the persona filing the issue.
 - [ ] Observable, checkable statements — a reader can tell whether each is met
 - [ ] Every criterion is satisfiable inside the named repo
 - [ ] Includes the verification step, not just the change
+- [ ] A criterion that checks a computed value (a count, bound or mapping) has
+      one case that would fail if the calculation were wrong. Uniform fixture
+      data passes a wrong formula. Exempt: values where no unequal data can
+      exist, such as a fixed platform list.
 
 ## Out of scope
 
@@ -95,9 +107,31 @@ Refuse to file, and fix the shape first, when:
   issue — you have pre-empted the architecture review. Raise the altitude.
 - **The issue is one session's worth of work times three.** Thin-slice it. One
   issue should be roughly one session.
+- **An acceptance criterion contains an open question.** Ask: "If the answer came
+  back the other way, would this issue still say the same thing?" If not, split
+  the question out into its own issue first.
+- **A verification issue is not `blocked_by` the work it checks.** The edge runs
+  from the verification to the implementation, never the reverse, because it can
+  only close after that work ships. Prefer a test over a separate verification issue.
 - **The "Problem" section describes a solution.** "Add a caching layer" is not a
   problem. "The dashboard takes 8s to load because it refetches on every keystroke"
   is. File the problem; let the implementer find the fix.
+
+## Public-repo hygiene
+
+When `gh repo view --json visibility` says the repo is public, describe roles and
+use cases, not private repo names, internal paths, private measurements or private
+tracker links. Private material may cite public material, never the reverse. This
+also applies to the code and docs the issue leads to.
+
+- Before: "Slow on the 40k-row `acme-billing` export (see internal tracker #212)."
+- After: "Slow on large exports for a billing integrator."
+
+## Ready label
+
+Ready is the default intent, but apply the `ready` label last, once requirements,
+`blocked_by` edges and the epic are in place. See Occam's `issue-graph-preflight.md`,
+"Ready-by-default, ready-label-last".
 
 ## Labels
 

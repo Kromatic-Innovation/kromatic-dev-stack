@@ -1,15 +1,4 @@
 # Known bundle problems. Delete a line when you fix it; never add one without review.
-skills/dorothy/SKILL.md	uncontracted-path	docs/process-only
-skills/dorothy/SKILL.md	uncontracted-path	scripts/gh_wait_status.sh
-skills/dorothy/SKILL.md	uncontracted-path	scripts/repo_cleanup_triage.sh
-skills/dorothy/SKILL.md	uncontracted-path	scripts/validate_workspace_feedback.py
-skills/dorothy/SKILL.md	unshipped-skill	caveman
-skills/dorothy/SKILL.md	unshipped-skill	gh-actions-utils
-skills/dorothy/ledger-contracts.md	uncontracted-path	scripts/log_work_session.sh
-skills/dorothy/ledger-contracts.md	uncontracted-path	scripts/log_workflow_runtime.sh
-skills/dorothy/retrospective-format.md	uncontracted-path	scripts/log_feature_retrospective.sh
-skills/dorothy/situational-routines.md	uncontracted-path	docs/process
-skills/dorothy/situational-routines.md	uncontracted-path	docs/process-only
 skills/quine/SKILL.md	unshipped-skill	caveman
 skills/quine/lib/findings-log.mjs	unshipped-skill	caveman
 skills/retro/SKILL.md	uncontracted-path	scripts/gh-issue-ready.sh

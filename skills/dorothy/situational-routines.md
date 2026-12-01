@@ -26,11 +26,11 @@ When a user reports a bug tied to a specific URL or interaction, run this before
 
 ## Docs-only cleanup flow (when discovered unexpectedly)
 
-When preflight finds docs/process-only dirty files:
+When preflight finds docs-only or process-only dirty files:
 
 1. If currently on a non-`develop` branch and `develop` exists: stash current WIP, switch to `develop`.
-2. Apply only docs/process changes.
-3. Commit and push docs/process changes as a separate commit.
+2. Apply only docs-only or process-only changes.
+3. Commit and push docs-only or process-only changes as a separate commit.
 4. If you switched branches: switch back to the original branch, restore the stash.
 
 ## Browser verification (UI/frontend lanes)

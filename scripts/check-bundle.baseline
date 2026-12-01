@@ -1,8 +1,4 @@
 # Known bundle problems. Delete a line when you fix it; never add one without review.
-skills/retro/SKILL.md	uncontracted-path	scripts/gh-issue-ready.sh
-skills/retro/SKILL.md	uncontracted-path	scripts/propose-principle.mjs
-skills/retro/SKILL.md	uncontracted-path	scripts/retro-lock.sh
-skills/retro/SKILL.md	unshipped-skill	retro-consolidation
 skills/tdd-implementation/SKILL.md	unshipped-skill	caveman
 skills/tdd-test-writer/SKILL.md	unshipped-skill	caveman
 skills/zaha/SKILL.md	unshipped-skill	spec-kit

@@ -68,18 +68,18 @@ Record each reviewer's findings verbatim for Phase 4. If a dispatch fails or ret
 
 **Quine (QA)**
 - What coverage gap let the issue through, or let it recur?
-- Did tests pass individually but fail in aggregate?
+- Which test or check costs were one-time, and which are paid every session? Prefer a check in code or a command over added prose, because prose is paid on every load.
 - What testing practice would have caught it earlier and should become standard?
 
 **Eiko (design)**
 - Were there user-facing failures that failed silently (a hung stream, an empty state)?
 - What error-feedback patterns should be standardized?
-- Are any design-system components missing for error states?
+- Which costs were one-time, and which are paid every session? Prefer a component or check over added guidance prose, because prose is paid on every load.
 
 **Occam (process)**
 - What governance rules emerged (e.g. "3+ sequential fixes should trigger architectural review")?
 - Should any recommendation become a standing project rule?
-- Is there a checklist or template that would prevent recurrence?
+- Which process costs were one-time, and which are paid every session? Prefer a rule enforced in code or a command over added prose, because prose is paid on every load.
 
 ### Phase 4: Cross-reference synthesis
 

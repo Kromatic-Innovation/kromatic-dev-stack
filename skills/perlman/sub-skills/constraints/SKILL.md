@@ -50,10 +50,9 @@ by a company-level constraint, a product-level constraint, both, or neither.
 
 ### Retrieving company-level constraints
 
-Call `recall` with keywords from the request (product name, market, user
-segment) to surface prior strategy output and durable knowledge-base pages —
-the same mechanism the `repo-planning-cycle` sub-skill uses to pull org
-priority. A company-level constraint is anything `recall` surfaces that
+Search your durable strategy record (knowledge base, strategy docs) with
+keywords from the request (product name, market, user segment) to surface
+prior strategy output. A company-level constraint is anything it surfaces that
 states an ICP boundary, an explicit "what we do not build," or a pricing/
 positioning posture that this request would cross or should respect.
 
@@ -76,8 +75,8 @@ Produce a Markdown block that pastes directly into the scope-lock summary
 
 ### Company-level
 - [Constraint statement] — source: [knowledge-base page title, or strategy-doc
-  session/artifact reference retrieved via `recall`]
-(or: "None retrieved — `recall` surfaced no company-level constraint bearing
+  session/artifact reference retrieved from your strategy record]
+(or: "None retrieved — the strategy record surfaced no company-level constraint bearing
 on this request.")
 
 ### Product-level
@@ -97,7 +96,7 @@ no citation does not belong in those sections — move it to Open questions.
 ## Quality bar — self-check before handing off
 
 - **PASS** — every stated constraint has a named, checkable source (a
-  `recall` hit you can point to, or a file path).
+  strategy-record hit you can point to, or a file path).
 - **FAIL** — a stated constraint has no source, or the source is "it seems
   like," "probably," "I'd assume," or any other invented-provenance phrasing.
 

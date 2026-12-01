@@ -5,7 +5,6 @@ Reference format specs for Dorothy's ledger entries. See [SKILL.md](SKILL.md) fo
 ## Runtime ledger
 
 - Location: repo `.tmp/ledgers/workflow_runtime.jsonl` (local-only, not git-tracked)
-- Helper: `bash scripts/log_workflow_runtime.sh ...` (not manual `>>` appends)
 - Format: `jsonl` (one object per line), key order:
   `ts_utc`, `workflow_name`, `scope`, `source_sha`, `start_utc`, `end_utc`, `duration_s`, `conclusion`, `run_url`
 - Retention: newest 3 rows per `workflow_name + scope`
@@ -13,7 +12,6 @@ Reference format specs for Dorothy's ledger entries. See [SKILL.md](SKILL.md) fo
 ## Work session ledger
 
 - Location: `$WORKSPACE/.tmp/ledgers/work_session.jsonl` (local-only, not git-tracked)
-- Helper: `bash scripts/log_work_session.sh ...` (not manual `>>` appends)
 - Format: `jsonl` (one object per line), key order:
   `ts_utc`, `event`, `issue_ref`, `branch`, `work_type`, `summary`, `status`, `next_step`, `blocked_by`, `links`
 - Event values: `start` or `stop`

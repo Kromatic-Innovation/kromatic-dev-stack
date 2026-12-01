@@ -3,8 +3,9 @@
 //
 // REQUIRES a comment-posting wrapper that this bundle does NOT ship: a script
 // taking `--repo OWNER/REPO --number N --body-file PATH` and posting an issue
-// comment. Supply your own and point at it with the GH_COMMENT_POST env var;
-// it defaults to <repo-root>/scripts/gh-comment-post.sh. Yours should verify
+// comment. Supply your own and point at it with the GH_COMMENT_POST env var.
+// It is required and has no default (a guessed path could post through an
+// unverified script). Yours should verify
 // server-side that the body it sent is the body that landed — a create call
 // returning success is not evidence the body arrived.
 //

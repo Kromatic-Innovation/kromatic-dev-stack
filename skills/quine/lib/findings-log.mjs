@@ -6,7 +6,7 @@
 // Quine looked at and found (a `wont`-triaged or false-positive finding leaves
 // no trace), so review coverage is unauditable and the reviewer-comparison
 // unique-catch comparison has no Quine half to compare. This module makes every
-// Quine review persist its findings to the PR in a deliberately terse "caveman"
+// Quine review persist its findings to the PR in a deliberately terse
 // register — one line per finding, no prose padding — behind a stable sentinel
 // so a retrospective can extract findings per PR with NO LLM, and re-runs UPDATE
 // the one comment instead of appending a second.

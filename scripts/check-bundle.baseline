@@ -1,6 +1,4 @@
 # Known bundle problems. Delete a line when you fix it; never add one without review.
-skills/quine/SKILL.md	unshipped-skill	caveman
-skills/quine/lib/findings-log.mjs	unshipped-skill	caveman
 skills/retro/SKILL.md	uncontracted-path	scripts/gh-issue-ready.sh
 skills/retro/SKILL.md	uncontracted-path	scripts/propose-principle.mjs
 skills/retro/SKILL.md	uncontracted-path	scripts/retro-lock.sh

@@ -10,8 +10,6 @@ skills/dorothy/ledger-contracts.md	uncontracted-path	scripts/log_workflow_runtim
 skills/dorothy/retrospective-format.md	uncontracted-path	scripts/log_feature_retrospective.sh
 skills/dorothy/situational-routines.md	uncontracted-path	docs/process
 skills/dorothy/situational-routines.md	uncontracted-path	docs/process-only
-skills/perlman/sub-skills/constraints/SKILL.md	unshipped-skill	repo-planning-cycle
-skills/perlman/sub-skills/experiment-design/SKILL.md	uncontracted-path	docs/experiment-lanes.md
 skills/quine/SKILL.md	unshipped-skill	caveman
 skills/quine/lib/findings-log.mjs	unshipped-skill	caveman
 skills/retro/SKILL.md	uncontracted-path	scripts/gh-issue-ready.sh

@@ -80,7 +80,7 @@ Challenges the request rather than accepting it. Who is this for, what changes f
 Breaks the work into **lanes** — independent workstreams, roughly one per repo or area, each sized to a single sitting. Where lanes depend on each other, it sequences them explicitly so lane B doesn't start on top of lane A's unfinished work. Then it dispatches specialists and holds every gate below. It coordinates; it does not implement.
 
 **3. Architect** — *only when the change is structural*
-Skipped for a clear bug fix. Runs when work crosses a module boundary, touches a schema, or raises a "should this be split?" question. Sets the structural boundaries **before** anyone writes code, and reviews for root cause rather than symptom afterward.
+Skipped for a clear bug fix. Runs when the request is unclear and complex, or the work crosses a module boundary, touches a schema, adds a cross-service call, or raises a "should this be split?" question. Sets the structural boundaries **before** anyone writes code, and reviews for root cause rather than symptom afterward.
 
 **4. Designer** — *only when a person or another system will use it*
 Defines the intended experience before implementation, covering the states teams routinely forget: empty, loading, and error, not just the happy path. Covers machine-facing surfaces too — an API another agent consumes has a user experience, and it's usually worse than the human one.
@@ -91,7 +91,7 @@ Owns the change end to end: implement, test, open the pull request, keep it gree
 > **GATE — checks green.** No review starts on a red build. Reviewing broken work wastes the reviewer.
 
 **6. QA** — *reviews what was built*
-Audits test quality and conventions, and ranks what it finds by how much damage each could do. It does not decide what gets fixed — it hands the ranked list back to the orchestrator, who classifies each finding as must-fix, should-fix, or won't-fix, with a reason.
+Audits test quality and conventions, and ranks what it finds by how much damage each could do. It does not decide what gets fixed — it hands the ranked list back to the orchestrator, who classifies each finding by MoSCoW, with a reason: `must` blocks the merge, `should` is fixed in the PR if cheap, `could` becomes a follow-up issue, `wont` is dismissed.
 
 > **GATE — verify by running.** Before merge, someone drives the actual change and observes it working. A passing test suite does not satisfy this.
 

@@ -24,7 +24,7 @@ Before producing a brief, gather:
 2. **Lane membership** — read your product's experiment-lane registry (a product with no registry entry yet has none to read) and identify which lane row(s) the surfaces belong to. If no row matches, **stop and recommend a new lane row in that registry first** — undefined lanes produce undefined collisions. Then scan the workspace **shared cross-product registry** (your experiment-lane registry) for a **cross-product** collision — another product (a sibling product) promoting into the same shared audience/channel. **Soft-warn** on any hit; a `lane:` absent from both registries is likely a typo — flag it, don't block.
 3. **In-flight check** — read your in-flight experiment portfolio and list any experiments currently carrying `experiment:running` on the same lane(s). Other products: no in-flight rollup exists yet — check the product's product experiment registry's `currently_running` column directly.
 4. **Traffic tier** — pull from the lane row. If `traffic_tier_as_of` is older than 90 days, hand off to Aristotle for a refresh before proceeding.
-5. **Bucketing scope** — does this experiment need shared bucketing across surfaces/properties (apex `.kromatic.com` cookies per `bucketing-contract.md`), or is property-local bucketing sufficient?
+5. **Bucketing scope** — does this experiment need shared bucketing across surfaces/properties (per your bucketing contract), or is property-local bucketing sufficient?
 
 ## Output — SMART experiment brief
 
@@ -32,6 +32,10 @@ Produce a Markdown block that pastes directly into the GitHub issue body. Every 
 
 ```markdown
 ## Experiment brief — SMART
+
+### Action divergence
+- If SUCCESS we will: [a concrete action]
+- If FAIL we will: [a different concrete action — "keep doing what we do" for both is research, not an experiment]
 
 ### Learning goal
 [A question, not a task. "Does AI-centric framing outconvert method-first framing for <product> discovery?" — not "test the launch modal copy."]
@@ -52,16 +56,15 @@ Produce a Markdown block that pastes directly into the GitHub issue body. Every 
   "the registry."
 - Surfaces: [enumerate every component/URL touched]
 - SHA at design time — name the repo explicitly, do not run a bare
-  `git rev-parse HEAD:docs/experiment-lanes.md` (it silently resolves against
+  `git rev-parse HEAD:<registry-path>` (it silently resolves against
   whichever repo the agent happens to be in):
   - product-level, run **inside that product's repo checkout**:
-    `git -C <product-repo> rev-parse HEAD:docs/experiment-lanes.md`
+    `git -C <product-repo> rev-parse HEAD:<registry-path>`
   - cross-product, if a shared-audience lane applies:
-    `git -C <config-repo> rev-parse HEAD:docs/experiment-lanes.md`
+    `git -C <config-repo> rev-parse HEAD:<registry-path>`
 
 ### Bucketing
-- Scope: [property-local | `.kromatic.com` apex shared]
-- Cookie name(s): [`kromatic_<experiment_id>_variant`, `kromatic_<experiment_id>_shown` if shared]
+- Scope: [property-local | shared across properties]
 - Bucketing seed: [GA4 `_ga` client id → localStorage anon-id fallback → random+retry]
 - See your bucketing contract if this experiment is cross-surface.
 
@@ -117,22 +120,23 @@ Verdict:
 
 - **READY TO RUN** — zero fails, ≤ 2 flags
 - **REVISE FIRST** — any fails, or ≥ 3 flags
-- **STOP** — fundamental problem (no falsifiable hypothesis, no measurable metric, no realistic timebox given traffic tier)
+- **STOP** — fundamental problem (zero action divergence, no falsifiable hypothesis, no measurable metric, no realistic timebox given traffic tier)
 
 The criteria themselves:
 
-1. **Learning goal** — a question, not a task. Vague learning goals produce useless results.
-2. **Hypothesis** — falsifiable. "Will improve" is not falsifiable.
-3. **Lane reference** — surfaces enumerated, `experiment-lanes.md` SHA recorded.
-4. **Bucketing scope** — apex cookies only when needed; otherwise property-local. Over-bucketing is technical debt.
-5. **Primary metric quality** — ratio form (`per`-something), not a raw count.
-6. **Measurement proxy** — does the metric actually measure the thing the team wants to learn? If "clicks" is a proxy for "willingness to act," is that acknowledged?
-7. **Sample definition** — population, inclusion, minimum sample. Computed against traffic tier, not picked by gut.
-8. **Success / fail conditions** — both explicit. Fail condition is not the inverse of success.
-9. **Continue / early-stop conditions** — separate from success/fail; cover the "more data" and "abort" paths.
-10. **Timebox** — set *before* the experiment starts. Realistic given traffic-tier weeks-to-power.
-11. **Decision threshold** — entrepreneur-default `0.70`; `0.95` only with explicit rationale.
-12. **Collision acknowledgement** — every in-flight experiment on the same lane named, human's call recorded.
+1. **Action divergence** — STOP-level, checked first. SUCCESS and FAIL must name different actions; if both lead to "keep doing what we do," stop: zero action divergence.
+2. **Learning goal** — a question, not a task. Vague learning goals produce useless results.
+3. **Hypothesis** — falsifiable. "Will improve" is not falsifiable.
+4. **Lane reference** — surfaces enumerated, registry SHA recorded.
+5. **Bucketing scope** — shared bucketing only when needed; otherwise property-local. Over-bucketing is technical debt.
+6. **Primary metric quality** — ratio form (`per`-something), not a raw count.
+7. **Measurement proxy** — does the metric actually measure the thing the team wants to learn? If "clicks" is a proxy for "willingness to act," is that acknowledged?
+8. **Sample definition** — population, inclusion, minimum sample. Computed against traffic tier, not picked by gut.
+9. **Success / fail conditions** — both explicit. Fail condition is not the inverse of success.
+10. **Continue / early-stop conditions** — separate from success/fail; cover the "more data" and "abort" paths.
+11. **Timebox** — set *before* the experiment starts. Realistic given traffic-tier weeks-to-power.
+12. **Decision threshold** — entrepreneur-default `0.70`; `0.95` only with explicit rationale.
+13. **Collision acknowledgement** — every in-flight experiment on the same lane named, human's call recorded.
 
 ## Traffic-tier policy (bound experiment complexity)
 
@@ -171,6 +175,6 @@ Do NOT, in this sub-skill, discuss:
 - Implementation details (which component file, which CSS variable, which event handler).
 - Channel strategy ("should we even be testing this surface?" — that is a marketing-strategy question, upstream of this sub-skill).
 - Tool selection (GrowthBook vs Optimizely vs roll-your-own).
-- Cross-experiment portfolio strategy (that lives in `experiment-lanes.md` and the in-flight registry, not here).
+- Cross-experiment portfolio strategy (that lives in the lane registry and the in-flight registry, not here).
 
 Stay narrow: one experiment, one brief, one verdict.

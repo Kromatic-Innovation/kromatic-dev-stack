@@ -1,6 +1,4 @@
 # Known bundle problems. Delete a line when you fix it; never add one without review.
-skills/perlman/sub-skills/constraints/SKILL.md	unshipped-skill	repo-planning-cycle
-skills/perlman/sub-skills/experiment-design/SKILL.md	uncontracted-path	docs/experiment-lanes.md
 skills/quine/SKILL.md	unshipped-skill	caveman
 skills/quine/lib/findings-log.mjs	unshipped-skill	caveman
 skills/retro/SKILL.md	uncontracted-path	scripts/gh-issue-ready.sh

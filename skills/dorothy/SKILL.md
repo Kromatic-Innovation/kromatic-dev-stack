@@ -12,7 +12,6 @@ Use this as the default process for routine coding and governance actions unless
 > **Progressive disclosure.** The spine below loads every dev task. Situational detail lives in companion docs — read each when its trigger fires:
 > - `dorothy/situational-routines.md` — shared-code-removal audit, bug triage, docs-only cleanup, browser/touch verification, release planning, CI cost discipline, background-work wake-ups, stale-stash audit
 > - `dorothy/engineering-conventions.md` — shell scripting, Go/macOS DNS, error-message recovery hints, ephemeral git-repo test fixtures, container venv hygiene
-> - `dorothy/retrospective-format.md` — retro ledger locations, field order, helper commands
 > - `dorothy/ledger-contracts.md` — runtime + work-session ledger format specs
 >
 > Incident history that justified these rules lives in your retro log, not in this skill.
@@ -50,13 +49,9 @@ When you turn a fuzzy ask into work, frame it as a verifiable goal before coding
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") force the user to re-clarify mid-stream.
 
-## Token budget
-
-Run `/caveman ultra` at task start to compress implementation-phase output. Before writing commit messages, PR bodies, or any other user-facing artifact, run `/normal mode` — voice matters in artifacts. If the `caveman` plugin is not installed, proceed without it.
-
 ## Session start routine
 
-Repo lock: single-repo work sessions outside occam orchestration take and release the same maintenance lock occam uses — your repo-lock helper at session start, your repo-lock helper's release command at closeout. The wrapper should warn and exit 0 if the lock service is unavailable; never block a lane on it.
+Repo lock: single-repo work sessions outside occam orchestration use the same maintenance lock occam uses. Check the lock status before taking it, using your repo-lock helper. If an orchestrator already holds it, or the brief says the orchestrator owns it, do not take it. Never block a lane on the lock service being unavailable.
 
 1.1. Confirm the working tree is clean:
    - `git status --porcelain`
@@ -65,8 +60,8 @@ Repo lock: single-repo work sessions outside occam orchestration take and releas
    - Repo-local override file (optional): `<repo>/.agent/repo-overrides.env`
      - `ALLOW_PRIMARY_ON_SINGLE_BRANCH=1|0` (default `1`)
      - `FORCE_WORKTREE_FOR_TASKS=1|0` (default `0`)
-   - If dirty and changes are docs/process-only, isolate and commit them as a separate docs commit before starting implementation work (see `situational-routines.md` → "Docs-only cleanup flow").
-   - Prefer landing docs/process-only cleanup on `develop` when `develop` exists.
+   - If dirty and changes are docs-only or process-only, isolate and commit them as a separate docs commit before starting implementation work (see `situational-routines.md` → "Docs-only cleanup flow").
+   - Prefer landing docs-only or process-only cleanup on `develop` when `develop` exists.
    - If dirty includes non-doc code/runtime/config changes unrelated to the task, stop and report.
 1.2. Sync remote tracking refs and clean stale branches:
    - `git fetch --prune`
@@ -84,13 +79,7 @@ Repo lock: single-repo work sessions outside occam orchestration take and releas
      - `git checkout --no-track -b <name> origin/develop`
      - Step 1.2's `git fetch --prune` updates `origin/develop` but does **NOT** move local `develop`. Branching off local `develop` therefore roots the branch wherever it sat at session start — often many commits back — which silently widens the diff and stales the CI base. Cutting from `origin/develop` sidesteps this: no pull, no local-branch hygiene, works even when `develop` is checked out in another worktree.
      - `--no-track` keeps the upstream unset so a bare `git push` can't resolve to `develop`. Always push with `git push -u origin <branch>`.
-     - Naming:
-       - `dorothy/feature/<topic>`
-       - `dorothy/bugfix/<topic>`
-       - `dorothy/hotfix/<topic>`
-       - `dorothy/chore/<topic>`
-       - `dorothy/refactor/<topic>`
-       - `dorothy/spike/<topic>`
+     - Naming: `<persona>/<issue-number>-<slug>`, for example `dorothy/42-fix-login-redirect`. The issue number in the branch name is what links branches to issues.
    - If not in single-branch primary-checkout mode, prefer a clean isolated worktree for non-trivial tasks.
 3. Apply issue-gating before implementation:
    - For non-trivial feature/bug work, require a linked GitHub issue before code changes.
@@ -130,6 +119,7 @@ This is the canonical pre-PR shape per our internal convention. Applies to all n
 - Before pushing, run the affected test suite locally; run lint and typecheck locally.
 - CI remains the authoritative merge gate and the clean-environment oracle — but local pre-push is the first-pass filter so we do not burn GitHub Actions minutes verifying changes that already failed locally.
 - If the local suite is red or lint/typecheck is dirty, fix before push. Do not push and "let CI tell you."
+- To check whether a failing test was already failing, run the suite in a throwaway worktree of `origin/<base>` and compare. Do not use `git stash`: on a committed change it reverts nothing, so the branch is compared against itself and every failure looks pre-existing.
 
 **Outside-in TDD (default when feasible):**
 
@@ -156,7 +146,7 @@ All such values MUST resolve via your secret manager (your secret manager, Vault
 ## CI ownership
 
 - Dorothy owns the full implement → test locally → lint/typecheck → push → draft PR → Quine → ready → CI → merge cycle.
-- If CI fails after push, Dorothy diagnoses and fixes. Use `gh-actions-utils` tooling (scripts, `gh` commands) to inspect failing checks and pull log snippets.
+- If CI fails after push, Dorothy diagnoses and fixes. Inspect failing checks with `gh run view --log-failed`.
 - Do not declare a PR ready for review until CI is green.
 - After CI is green, run **Zaha Mode 2 (Verify)** against the PR diff before invoking Occam:
   - Input: the diff (`git diff develop...HEAD`) + issue reference.
@@ -173,13 +163,12 @@ All such values MUST resolve via your secret manager (your secret manager, Vault
 - Required pre-commit ledger sync:
   - work-session `stop` entry (per-repo `.tmp/ledgers/work_session.jsonl` or `$WORKSPACE/.tmp/ledgers/work_session.jsonl`)
   - target repo runtime ledger rows for completed workflows in scope
-  - workspace retrospective entry in your retro log when the retrospective trigger applies
   - workspace decision log row in `$WORKSPACE/.tmp/ledgers/decision_log.jsonl` when a significant decision was made
 - Required order:
   1. finalize required ledger rows
   2. `git add` + `git commit`
   3. `git push`
-  4. release the repo lock taken at session start: your repo-lock helper's release command
+  4. release the repo lock only if this session took it; if an orchestrator already held it, leave it and say so in the report
   5. send final report
 - Exception:
   - if a required runtime datum is unavailable until post-push (for example pending remote checks), document current state and planned backfill in final report; avoid a trailing docs-only commit unless explicitly requested.
@@ -202,7 +191,7 @@ Occam operates on remote refs and PR numbers — it does not need the local feat
 
 Always invoke `/occam`, even if you were dispatched by Occam as a subagent. Occam handles re-entry gracefully — if it's already orchestrating, it continues the pipeline from the current gate rather than restarting.
 
-Do not stop, declare DONE, or shift to closeout after pushing a PR. Occam owns the delivery pipeline: CI gates, QA review, comment triage, merge, and staging promotion. Implementation is not complete until Occam's routine reaches DONE (code on staging, CI green). The staging-gate Stop hook will block you from stopping prematurely.
+Do not stop, declare DONE, or shift to closeout after pushing a PR. Occam owns the delivery pipeline: CI gates, QA review, comment triage, merge, and staging promotion. Implementation is not complete until Occam's routine reaches DONE (code on staging, CI green).
 
 ## Merge and promotion routine
 
@@ -235,51 +224,32 @@ restated here, and Occam owns those steps in any case.
   1. `git checkout develop && git pull origin develop`
   2. `git branch -D <merged-branch>`
   Do not wait for the full delivery pipeline to complete before deleting the local branch.
-- For tasks executed in isolated worktrees, remove merged clean task worktrees during cleanup:
-  - `scripts/repo_cleanup_triage.sh --repo-path <repo-path> --mode cleanup --apply`
+- For tasks executed in isolated worktrees, remove merged clean task worktrees during cleanup (`git worktree remove <path>`).
 - After successful completion (merged PR or direct-to-develop completion), leave the repo on clean `develop` when it exists; otherwise leave a clean default working branch.
-
-## Closed-feature retrospective routine
-
-- Trigger on closure of non-trivial work in `dorothy/feature/*`, `dorothy/bugfix/*`, `dorothy/hotfix/*`, `dorothy/refactor/*`.
-- Closure event values: `merge_to_develop`, `direct_develop_complete`.
-- Quick-fix/docs-only exemption: tiny quick-fix/docs-only work that matches exemption criteria does not require a retrospective row.
-- Closure rule: covered feature work is not fully closed until the retrospective row is recorded.
-- See `retrospective-format.md` for ledger locations, field order, helper commands, prompts, and inbox lifecycle.
 
 ## Reporting routine
 
 - Default to minimal output: action + result.
 - Report branch alignment state (`ahead`, `behind`, `diverged`, `in sync`) over SHA narration in routine success cases.
 - Include SHAs only on failure/debug paths or when explicitly requested.
-- For long-running workflows, use bounded polling and avoid watcher sub-agents unless a human explicitly requests one.
+- For long-running workflows, use bounded polling. If Occam is orchestrating, follow its rule on delegating PR monitoring to a watcher sub-agent.
 - For GitHub workflow/run monitoring, keep a single active poller per repo/workflow scope and avoid parallel watchers for the same target.
 - When dispatching an Agent-tool subagent or a `run_in_background` Bash job — or whenever you are about to schedule a check on work already running — follow `dorothy/situational-routines.md` → "Background-work wake-ups". It carries an enforced default, not advice.
 - Default GitHub poll cadence is `>=30s` and bounded attempts (`<=20`) unless a human explicitly requests otherwise.
-- Prefer `scripts/gh_wait_status.sh --repo <owner/repo> --pr <number>` for PR CI/E2E waits and `scripts/gh_wait_status.sh --repo <owner/repo> --workflow <name> --branch <name>` or `--run-id <id>` for deploy/workflow waits.
-- Keep your CI-wait helper as the run-id-only fallback.
 - For long-running workflows, log start time, end time, and duration in reports.
 - Documentation/process-only edits discovered during code work should be reported and committed separately from code changes.
+- Runtime claims carry `verified_by:` (the command and its output) or are marked `inferred`.
 - See `ledger-contracts.md` for runtime and work-session ledger format specs and examples.
 
 ## Label authority — report, don't dispose
 
 Occam owns issue management; Dorothy reports upward (your decision-authority doc).
-**Dorothy does not write labels.** This is enforced in the harness, not just
-here (your label-governance-gate hook): when you run as an
-implementer (`AGENT_ROLE=implementer`), the hook BLOCKS `gh issue edit
---add-label/--remove-label`, `gh issue close/reopen`, and `gh label
-create/edit/delete`.
+**Dorothy does not write labels.** Do not run `gh issue edit --add-label/--remove-label`, `gh issue close/reopen`, or `gh label create/edit/delete`.
 
 - Never label, close, or kick back an issue. When a build can't proceed, report
   the category upward ("cannot build: <category>") and let Occam dispose — do not
   reach for `--add-label kicked-back`.
-- You *may* still file an issue, but only with **approved** labels
-  (your canonical label registry). Applying a retired name (a retired label name)
-  or an undocumented label is blocked by the registry gate for every role, and
-  fails CI (your label-registry tooling). To use a genuinely new label,
-  add it to `TARGETS` in your label-registry tooling in the same PR
-  (propose-before-use). See your label registry.
+- You *may* still file an issue, but only with labels that already exist in the repo; do not invent new ones.
 
 ## Settings-change routine
 
@@ -293,7 +263,6 @@ create/edit/delete`.
 - If unsure where policy belongs, ask before adding repo-local instructions.
 - For global config or new-repo bootstrap changes:
   - review retrospective entries in your retro log and map recurring patterns to: global policy/skill updates, repo-local behavior adjustments, or no action.
-  - validate the workspace feedback state with `python3 scripts/validate_workspace_feedback.py`
 
 ## Situational routines
 
@@ -301,7 +270,7 @@ These apply only in their trigger context — read `dorothy/situational-routines
 
 - **Shared code removal audit** — before removing/renaming/refactoring any shared fixture, helper, hook, mixin, or utility.
 - **Bug triage routine** — before touching code for a user-reported bug tied to a URL/interaction (resolve URL→route→component, verify the component is actually mounted, stop patching after a second failed attempt).
-- **Docs-only cleanup flow** — when preflight finds docs/process-only dirty files.
+- **Docs-only cleanup flow** — when preflight finds docs-only or process-only dirty files.
 - **Browser verification** — UI/frontend lanes; includes the touch-UX `.tap()` rule for any mobile/touch acceptance criteria.
 - **Release planning routine** — thin vertical slices, actor-complete end-to-end, JTBD framing, per-slice acceptance criteria.
 - **CI cost discipline** — when planning more than one PR of the same kind, or deciding whether a change needs the full staging cycle.

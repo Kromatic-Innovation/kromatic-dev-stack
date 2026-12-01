@@ -23,13 +23,10 @@ Companion to `occam/SKILL.md` Gate 2. Read before drafting the issue graph and b
   --label ready …`, or `<your-issue-wrapper> … --labels ready`) once assembly
   finishes. For an **existing** issue — flipping it to `ready` after refinement,
   or the sweep below — do **not** use a bare `gh issue edit --add-label ready`:
-  route it through **`scripts/gh-issue-ready.sh --repo <owner/repo> --issue <n>
-  --buildable-settings TEXT --buildable-perms TEXT --buildable-authority TEXT`**
-  (the three buildability affirmations are required, an internal issue — or `--operator`
-  in their place when the work is not agent-buildable)
- . That wrapper takes the repo lock on the repo FIRST and applies
+  route it through a wrapper (yours to supply) that
+  takes the repo lock FIRST and applies
   `ready` in the same call, so there is no window in which the issue is
-  dispatchable but the repo is unlocked (the an internal issue race: `ready` applied,
+  dispatchable but the repo is unlocked (the race: `ready` applied,
   dispatcher builds it while you keep reasoning). It also strips any conflicting
   lifecycle label in the same write, so the issue can never briefly carry two
   (`~staged`+`~planning`, `building`+`~planning`). Its success output names the
@@ -52,6 +49,7 @@ Companion to `occam/SKILL.md` Gate 2. Read before drafting the issue graph and b
     that legible to automation and the GitHub UI instead of only to a reader.
   - **Sequenced work.** When a plan sequences work (issue B can't start until
     issue A lands), set B `blocked_by` A.
+  - **Verification issues.** A verification issue is `blocked_by` the implementation it checks, never the reverse. Put acceptance criteria in the issue body: criteria left in comments get built to but never checked.
 
   These MUST be **native** GitHub `blocked_by` edges, not just a
   `## Dependencies` prose note — an automated dependency gatherer reads the
@@ -99,13 +97,13 @@ A plan is not complete until every open issue in the repo being planned has an e
 - **Canonical definition — "an unplanned MUST":** an open issue carrying `moscow:must` that lacks both `ready` and every label in the exception set above. This is the single highest-severity completeness gap: committed-priority work with no build path and no legitimate excuse. If you run a daily planning-queue check, surface this as an urgent action item there against this same definition rather than redefining it.
 - **Evaluated-issues table (required in every planning report):** the report Occam/Perlman produce for a planning cycle MUST include a full table listing every open issue considered — not just the ones acted on. Columns: `Issue | Title | MoSCoW | queue state | Disposition | Notes`. "Disposition" is one of: ready-to-build, planned-this-cycle, exception (name the label), unplanned MUST (flagged), park, transfer. Every open issue appears exactly once; an issue absent from the table is itself a completeness bug.
 
-**Single-sourced elsewhere:** `perlman/sub-skills/repo-planning-cycle/SKILL.md` links to this section rather than repeating its prose (Phase 2 issue-graph output). Do not fork this definition — edit here and let the reference stand.
+**Single-sourced:** planning skills link to this section rather than repeating its prose. Do not fork this definition — edit here.
 
 ## Experiment issue gate (warn-with-override)
 
 Issues that propose, run, or analyze an experiment carry `experiment:running|concluded` (canonical; see your label-schema doc) and SHOULD carry `lane:<slug>` from the effort's product's product experiment registry — resolve its path from the index in your experiment-lane registry (a product with no registry entry yet is out of scope for this check); a **cross-product** effort SHOULD also map to a shared-audience lane in the shared cross-product registry your experiment-lane registry. The body SHOULD include the Perlman experiment-design SMART brief: learning goal, falsifiable hypothesis, lane reference (with `experiment-lanes.md` SHA), bucketing scope, arms, primary metric, sample definition, success/fail/continue/early-stop conditions, timebox, decision threshold, collision-risk acknowledgement, NOT-testing exclusions.
 
-**Detection — experiment BUILDS, not just experiment ISSUES.** This gate also fires on a *code* signal, independent of the issue's label, because experiment work is routinely filed as a plain `type:feature` build (e.g. "register the `summary_present` axis"). Treat a lane as an experiment build — inheriting every requirement above — when its diff touches `template_ab.py` / `ABTestDefinition` / `register_test` / an experiment-registry / bucketing or segment-split code; adds or flips an experiment axis flag (`<EXPERIMENT_FLAG>=*`, variate-content, an A/B cookie or Fly secret); adds a `docs/experiments/*.md` design doc; or carries A/B / variant / arm in its title. Such a lane MUST be paired with an `experiment:*` tracking issue + Project due date + lane-registry update; Occam closeout verifies this (see `closeout.md` → "Experiment-registration verification"). A build issue closing via `closes #N` does not register an experiment.
+**Detection — experiment BUILDS, not just experiment ISSUES.** This gate also fires on a *code* signal, independent of the issue's label, because experiment work is routinely filed as a plain `type:feature` build (e.g. "register the `summary_present` axis"). Treat a lane as an experiment build — inheriting every requirement above — when its diff touches experiment-definition, registry, bucketing or segment-split code; adds or flips an experiment flag or secret; adds an experiment design doc; or carries A/B / variant / arm in its title. Such a lane MUST be paired with an `experiment:*` tracking issue + Project due date + lane-registry update; Occam closeout verifies this (see `closeout.md` → "Experiment-registration verification"). A build issue closing via `closes #N` does not register an experiment.
 
 Missing fields **warn** in the dispatch brief; they do **not** hard-block — the brief is a forcing function for clarity, not a bureaucratic gate, and the human may override on judgment. Full schema: your issue-routing doc §"Experiment-specific labels". In-flight registry: refresh it from its generator; other products resolve their own product experiment registry (if any) via the index in your experiment-lane registry.
 
@@ -136,8 +134,8 @@ Added after a bounded review of 14 kickback instances (a bounded sample of kickb
 - **Cross-repo-scope detector.** Grep the drafted issue's body/ACs for another repo's name or path (e.g. `.claude/skills/`, a config repo, a sibling repo slug) that this issue's own target repo cannot satisfy — **this includes the issue's primary deliverable being a brand-new repository that doesn't exist yet**, not only references to an existing sibling repo. If found, split at authoring time into the target-repo issue + a sibling issue in the referenced (or newly created) repo, wired `blocked_by` the target-repo issue — do not file the combined issue and let a feature-build dispatch discover the split itself. (Caught, after the fact, in identical shape half a dozen times — including the new-repo variant, where the deliverable was a repository that did not exist yet.)
 - **Authority-grant detector.** If the issue's intent is to grant a component new autonomous/mechanical authority (keywords: "authority", "autonomous", "auto-*", "unilaterally", "the daemon/planner/reasoner should decide/close/split without asking") — cross-check your decision-authority doc (ownership table) and §4 (enforcement) before drafting ACs, and state explicitly in the issue body which layer (Occam vs. Dorothy vs. mechanical) executes it. Do not leave the authority-layer question for the implementer to discover mid-build. (Caught, after the fact, three times.)
 - **Concurrent-batch scope-conflict check.** Before finalizing a batch of issues in one planning session, grep each issue's named files/modules against every other issue in the same batch. Two issues that touch the same rendering path or state machine in the same cycle should be sequenced (`blocked_by`) or merged, not filed as independent parallel work. (Caught, after the fact.)
-- **Host/live-machine operation detector.** your build container runs in an isolated Linux container with only a fresh clone of the target repo — no your checkout root, no `~/Library/LaunchAgents`, no `launchctl`, no GUI, no access to the operator's actual Mac. If an issue's ACs require live-machine operations (editing `.zshrc`/shell-init, moving directories on the local filesystem, `launchctl bootout`/`bootstrap`, editing `~/Library/LaunchAgents/*.plist`, anything under your checkout root or `~/Library` as a literal path, a GUI/browser action, org-level GitHub App installation) — split those into a human-run checklist (not `ready`, not autonomously buildable, ever) and, if there's a genuine repo-side code/config slice, a separate issue `blocked_by` the human checklist with a backward-compatible default so it's safe to land before the human step runs. Do not file the combined issue and let dispatch discover the mismatch. (Caught, after the fact: multiple internal issues's Phase 2 cutover, an internal issue's GitHub App registration.)
-- **Governance/SSOT-file protection detector.** If an issue's ACs amend a file that documents its own human-review protocol (grep the target file for "propose-before-use", "SSOT", "canonical", "normative") — e.g. a label-taxonomy source of truth, a decision-authority doc itself, an approved-registry file — flag it explicitly for human/Occam disposition before drafting ACs, rather than let an implementer discover that an autonomous merge would bypass the very review gate the file establishes. Autonomous build + auto-merge is not compatible with a file whose own header requires pre-merge human review. (Caught, after the fact: an internal issue.)
+- **Host/live-machine operation detector.** a build container runs in an isolated Linux container with only a fresh clone of the target repo — no workspace checkout root, no `~/Library/LaunchAgents`, no `launchctl`, no GUI, no access to the operator's actual Mac. If an issue's ACs require live-machine operations (editing `.zshrc`/shell-init, moving directories on the local filesystem, `launchctl bootout`/`bootstrap`, editing `~/Library/LaunchAgents/*.plist`, anything under a workspace checkout root or `~/Library` as a literal path, a GUI/browser action, org-level GitHub App installation) — split those into a human-run checklist (not `ready`, not autonomously buildable, ever) and, if there's a genuine repo-side code/config slice, a separate issue `blocked_by` the human checklist with a backward-compatible default so it's safe to land before the human step runs. Do not file the combined issue and let dispatch discover the mismatch.
+- **Governance/SSOT-file protection detector.** If an issue's ACs amend a file that documents its own human-review protocol (grep the target file for "propose-before-use", "SSOT", "canonical", "normative") — e.g. a label-taxonomy source of truth, a decision-authority doc itself, an approved-registry file — flag it explicitly for human/Occam disposition before drafting ACs, rather than let an implementer discover that an autonomous merge would bypass the very review gate the file establishes. Autonomous build + auto-merge is not compatible with a file whose own header requires pre-merge human review.
 - **Content/dependency locality check.** When a plan assumes runtime content, data, or a specific execution model that a grep shows lives in a DIFFERENT repo than the one being planned (not just a code dependency — actual content files, a different subagent/instrument model, a different runtime the target repo doesn't have), verify the assumed content/model actually exists in-repo before locking the plan, the same way `git check-ignore` and schema-attribute checks already verify shippability — don't assume parity with a similarly-named mechanism elsewhere. (Caught after the fact: a plan assumed two similarly-named execution models were interchangeable, and that content living in one repo existed in another; neither was true.)
 
 These six checks address the large majority of the reviewed sample (roughly 20/20 across the two review rounds: a bounded sample of kickbacks and a bounded sample of kickbacks). The remainder were genuine architecture forks needing a human design call, runtime/telemetry failures, or drift between authoring and dispatch pickup (code changed while the issue sat in `ready`) — not fixable by a spec-review check; see `occam/dispatch-briefs.md` → "Dispatch-pickup revalidation" for the check that catches the drift case. Genuine architecture-fork ambiguity (the genuine design-call kind) is not a gap to close — correctly kicking those back is the system working as intended.
@@ -145,7 +143,7 @@ These six checks address the large majority of the reviewed sample (roughly 20/2
 ## Release-before-deploy ordering for fleet libraries
 
 A lane that fixes a fleet LIBRARY (a repo publishing an npm/PyPI package other
-Internal Platform repos consume — see `consumedBy` in
+repos consume — see the consumer list in
 your repo registry) is not done at "merged and promoted to main."
 The dispatch model's default sequence — land the fix, promote to main, report
 fixed-and-deployed — silently skips the two steps that actually make the fix
@@ -161,26 +159,26 @@ Steps 2–3 are exactly what the naive model omits, and omitting them produces
 a confidently-wrong "fixed and deployed" report: CI on the library goes
 green, the library promotes, and the lane closes out — while every consumer
 keeps running the old pinned version, invisible to any deploy check (this is
-the exact failure mode an internal issue was filed to close: a consumer repo pinned
+the failure mode this guards against: a consumer repo pinned
 `<library>@^0.5.0` while `0.6.2` sat published and unconsumed).
 
-**Rule:** when a lane fixes a repo that has registry `consumedBy` consumers,
+**Rule:** when a lane fixes a repo that has registered consumers,
 the consumer version-bump work MUST be filed/queued as part of the SAME work
 order — or wired as an explicit `blocked_by` from the consumer-bump issue to
 the library-release issue — never left implicit. Do not let "the library
-shipped" stand in for "the fleet is fixed." Check `consumedBy` on the
+shipped" stand in for "the fleet is fixed." Check the consumer list on the
 target repo's registry entry at planning time, the same pre-flight moment the
 other checks in this doc run, and route accordingly:
 
-- No `consumedBy` entries → ordinary library fix, no extra sequencing needed.
-- One or more `consumedBy` entries → file (or confirm existing) consumer
+- No consumers → ordinary library fix, no extra sequencing needed.
+- One or more consumers → file (or confirm existing) consumer
   version-bump issues in the SAME planning pass, `blocked_by` the library's
   publish step, before setting `ready` on the library fix.
 ## Provenance-before-correction — read the timeline before adding `ready` (added later)
 
 The unblocked-work sweep hunts for issues that are open, correct, and unblocked but carry no lifecycle label, and marks them `ready`. That is right for genuinely-unqueued work and wrong for **human-held** work — an issue a human deliberately parked (a deferral recorded in a comment, a manually-removed `kicked-back`, an explicit "not now"). At the label level the two look identical, so the sweep re-readies the parked one; the queue dispatches it, Dorothy correctly refusess (the human decision stands), and a dispatch is burned. (Observed in practice: a deferral recorded only in a comment was swept to `ready` the next day.)
 
-**The rule:** before adding `ready` to an unlabelled-but-seemingly-buildable issue, read its timeline for a human's recorded decision — a deferral, a manually-cleared label, an explicit hold. This extends the existing provenance rule "don't *remove* a human's label" to "don't *add* one over a human's recorded decision." When the sweep does mark an issue `ready`, apply it through **`scripts/gh-issue-ready.sh --repo <owner/repo> --issue <n>`** — it takes the repo lock atomically with the label and strips any stacked lifecycle sibling, rather than a bare `gh issue edit --add-label ready`. It also requires the three buildability affirmations `--buildable-settings` / `--buildable-perms` / `--buildable-authority`, each a recorded string; pass **`--operator`** in their place to apply `~operator` instead when the work is not agent-buildable. If a human deferred it, apply **`~operator`** (fully specified, unblocked, awaiting a human — your label-schema doc) instead of `ready`: that makes the deferral visible at the label level, keeps it out of the build pool permanently (not retried like `kicked-back`), and surfaces it in `/good-morning`'s human action queue. `~operator` is the label that makes human-held work legible so the sweep skips it next time rather than re-discovering and re-readying it.
+**The rule:** before adding `ready` to an unlabelled-but-seemingly-buildable issue, read its timeline for a human's recorded decision — a deferral, a manually-cleared label, an explicit hold. This extends the existing provenance rule "don't *remove* a human's label" to "don't *add* one over a human's recorded decision." When the sweep does mark an issue `ready`, apply it through that same lock-then-label wrapper — it takes the repo lock atomically with the label and strips any stacked lifecycle sibling, rather than a bare `gh issue edit --add-label ready`. If a human deferred it, apply **`~operator`** (fully specified, unblocked, awaiting a human — your label-schema doc) instead of `ready`: that makes the deferral visible at the label level, keeps it out of the build pool permanently (not retried like `kicked-back`), and surfaces it in the human action queue. `~operator` is the label that makes human-held work legible so the sweep skips it next time rather than re-discovering and re-readying it.
 
 Every issue you move to `~operator` must state either an interactive-session prompt (if an agent can assist) or step-by-step commands/UI (if it is human-only) — the same "give it the exact commands or UI steps to run" discipline the Ready-by-default policy above requires for not-autonomously-buildable work.
 
@@ -192,7 +190,7 @@ Run the checks relevant to the plan **before** locking it in. Plan-time catches 
 - **CLI-subcommand extension:** when a plan names an external command invocation (`<your-cli> <subcommand> <arg>`, `gh pr merge --squash`), grep the target repo's CLI/argparse source for the exact subcommand — verifying the binary exists is not enough. If the plan offers an "or the equivalent CLI" fallback, verify that form too.
 - **Schema-attribute verification:** when an issue body or brief references specific schema attributes — ORM field names, column names, dataclass fields, audit-log keys, enum values — open the model/schema file and grep the exact names before publishing. A 30-second `grep -n "class <Model>" <file>` catches drift that otherwise forces every lane to course-correct.
 - **Locked-decision file-shippability:** for any "extend / commit / add a field to file X" decision, run `git check-ignore X` before locking — a `.gitignore`d file cannot be a committed deliverable.
-- **Engine-runtime budget:** for any sub-skill or check that shells an engine inside a timeout budget (e.g. a `/good-morning` 60s kill), measure that engine's wall-clock in pre-flight — an engine slower than the budget makes the consumer unbuildable as specified.
+- **Engine-runtime budget:** for any sub-skill or check that shells an engine inside a timeout budget (e.g. a 60s scheduler kill), measure that engine's wall-clock in pre-flight — an engine slower than the budget makes the consumer unbuildable as specified.
 
 ## Domain pre-flight checks
 

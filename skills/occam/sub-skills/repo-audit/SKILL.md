@@ -20,7 +20,7 @@ Write each finding **once**, at issue-body fidelity, in the corpus. The decision
 
 ---
 
-## Gate 0 — Sync and stamp
+## Check 0 — Sync and stamp
 
 Before reading any code: fetch, confirm the branch is not behind, record the exact SHA in the header. **Every finding is valid at that SHA only, and the report must say so.**
 
@@ -28,13 +28,13 @@ If the branch you were pointed at is behind or its remote is gone, **switch refs
 
 ---
 
-## Gate 1 — Evidence rules
+## Check 1 — Evidence rules
 
 - Read the actual code. Never infer quality from README claims or file names.
 - Distinguish **evidence** ("this constant appears in 7 call sites") from **judgment** ("this should be configurable").
 - Every citation is `file_path:line` **plus the exact text of that line, quoted**.
 - Where you are unsure whether something is dead or wrong, say so and name **the check that would settle it**. Do not pad with speculation.
-- Record the scope you actually covered vs. skipped, and why. **This list is load-bearing at Gate 4.**
+- Record the scope you actually covered vs. skipped, and why. **This list is load-bearing at Check 4.**
 
 ### 1.1 Citation verification is an executed deliverable, not an affordance
 
@@ -42,34 +42,29 @@ If the branch you were pointed at is behind or its remote is gone, **switch refs
 
 **Before emitting the report**, run an exhaustive sweep over every citation and **paste the output**. The sweep **compares the quoted text against the source line** — an emptiness test is not a comparison, and a script that only tests emptiness reproduces the very affordance this gate exists to kill.
 
-Build `citations.tsv` **mechanically from the emitted report** — one row per citation, `path:line<TAB>the quoted text as the report states it`. Never hand-transcribe the quoted column from the source file: that reads the answer off the thing under test and the check passes trivially.
+Write each citation in the report on one line ending in its closing quote: `` `path:line` "quoted text" ``. Build `citations.tsv` **mechanically from the emitted report**; never hand-transcribe the quoted column from the source file, which reads the answer off the thing under test. The check prints `checked N of M` (N = rows verified, M = citations in the report) and exits non-zero on an empty or missing file, a final row with no trailing newline (`while read` silently drops it), a subset of the report's rows, or any mismatch.
 
 ```bash
-# citations.tsv — extracted FROM THE REPORT, not retyped from source
+# usage: cite-check.sh report.md [citations.tsv]
+report=$1; tsv=${2:-citations.tsv}; re='`[^`]+:[0-9]+` ".*"$'
+[ -n "$2" ] || grep -E "$re" "$report" | sed -E 's/.*`([^`]+:[0-9]+)` "(.*)"$/\1'$'\t''\2/' > "$tsv"
+M=$(grep -cE "$re" "$report")
+[ -s "$tsv" ] || { echo "FAIL: $tsv empty or missing"; exit 1; }
+[ -z "$(tail -c1 "$tsv")" ] || { echo "FAIL: last row has no trailing newline"; exit 1; }
 norm() { printf '%s' "$1" | tr -s '[:space:]' ' ' | sed 's/^ //; s/ $//'; }
-
-fail=0
+N=0; fail=0
 while IFS=$'\t' read -r c quoted; do
-  f=${c%:*}; l=${c##*:}          # ##*: — a path may contain a colon; the line number is the last field
-  txt=$(sed -n "${l}p" "$f")
-  if [ -z "$txt" ]; then
-    echo "EMPTY/BAD   $c"; fail=$((fail+1)); continue
-  fi
-  if [ "$(norm "$txt")" != "$(norm "$quoted")" ]; then
-    echo "MISMATCH    $c"
-    echo "  report: $quoted"
-    echo "  source: $txt"
-    fail=$((fail+1))
-  fi
-done < citations.tsv              # redirect, not a pipe — a pipe subshells the loop and loses $fail
-
-echo "citations: $fail failed"
-[ "$fail" -eq 0 ] || exit 1        # non-zero is what makes this a gate rather than a log
+  f=${c%:*}; l=${c##*:}                 # a path may contain a colon; the line number is the last field
+  txt=$(sed -n "${l}p" "$f"); N=$((N+1))
+  [ -n "$txt" ] && [ "$(norm "$txt")" = "$(norm "$quoted")" ] || { echo "MISMATCH $c"; fail=$((fail+1)); }
+done < "$tsv"                           # redirect, not a pipe: a pipe subshells the loop and loses $fail
+echo "checked $N of $M"
+[ "$M" -gt 0 ] && [ "$N" -eq "$M" ] && [ "$fail" -eq 0 ] || exit 1   # non-zero makes this a gate, not a log
 ```
 
 Only whitespace is normalized. A citation whose quoted text differs from its line in any other way is a **wrong citation**, not a formatting difference. A grep for citations *missing* a line number catches exactly one failure mode and cannot catch a **wrong** number — which is the failure mode that actually occurs, because wrong numbers come from inference and missing ones come from haste.
 
-**Before this check gates anything, seed one known-bad citation and confirm it goes red.** The discriminating seed is a citation pointing at a **wrong but non-empty line of unrelated code** — it must report `MISMATCH`. An empty-line seed proves nothing here: the pre-fix script already caught that one, and it is not the failure that occurs. A check that has never reported a failure is not a check — it is indistinguishable from a check that never ran. (`quine/SKILL.md` §silent-pass, an internal issue; `occam/verify-by-running.md`.)
+**Before this check gates anything, seed one known-bad citation and confirm it goes red.** The discriminating seed is a citation pointing at a **wrong but non-empty line of unrelated code** — it must report `MISMATCH`. An empty-line seed proves nothing here: the pre-fix script already caught that one, and it is not the failure that occurs. A check that has never reported a failure is not a check — it is indistinguishable from a check that never ran. (See `quine/SKILL.md` §silent-pass and `occam/verify-by-running.md`.)
 
 ### 1.2 A batch delta is a halt
 
@@ -77,7 +72,7 @@ Any script reporting `patched N of M` where **N ≠ M** halts the audit. Enumera
 
 ---
 
-## Gate 2 — Remedies carry the finding's burden of proof
+## Check 2 — Remedies carry the finding's burden of proof
 
 A recommended fix is a claim.
 
@@ -90,7 +85,7 @@ A recommended fix is a claim.
 
 ---
 
-## Gate 3 — Internal oracle vs external oracle
+## Check 3 — Internal oracle vs external oracle
 
 **This is the gate v1 lacked, and it cost a live production bug.**
 
@@ -110,7 +105,7 @@ Each gets a verdict, backed by **current documentation or a live probe**:
 
 | Verdict | Meaning |
 |---|---|
-| `still accepted` | Verified against current docs/probe |
+| `still accepted` | Verified against current docs or a live probe |
 | `rejected` | The provider now errors on this |
 | `deprecated` | Works, but on a removal path |
 
@@ -128,13 +123,13 @@ Any `catch` that converts an external failure into an empty-but-valid return **m
 
 ---
 
-## Gate 4 — Absence claims
+## Check 4 — Absence claims
 
 A finding whose load-bearing claim is **"X does not exist"** must:
 
 1. Name the **namespace** X could occupy (this repo? a sibling? an org-level config? a different branch?)
 2. Show the search covered all of it
-3. **Intersect the claim against your own Gate-1 scope-gap list. An intersection is a blocker.**
+3. **Intersect the claim against your own Check-1 scope-gap list. An intersection is a blocker.**
 
 If any part of that namespace is unread, file it at the **lowest severity as an open question**, and it **may not be a `prerequisite-of`** another finding.
 
@@ -142,7 +137,7 @@ If any part of that namespace is unread, file it at the **lowest severity as an 
 
 ---
 
-## Gate 5 — Surface decisions when the branch appears
+## Check 5 — Surface decisions when the branch appears
 
 **Not at the end.** A decision asked after the analysis is written can only re-label work; it cannot redirect it.
 
@@ -165,7 +160,7 @@ Run deterministic inventories **directly** — anything `grep`, `wc`, or `git lo
 2. **Architecture & modularity** — the *real* import/call graph. Cycles, layering violations, god files (>500 lines or >5 responsibilities), duplication that has already diverged, leaky abstractions.
 3. **Dead & vestigial** — unreferenced exports/files/routes/env vars/flags; commented-out blocks; `TODO`/`FIXME` with `git blame` age; manifest deps nothing imports; permanently-on flags. Distinguish truly dead from "reached only via reflection/CLI/cron/tests."
 4. **Configuration hygiene** — hardcoded URLs, timeouts, retries, limits, model names, ports, thresholds; magic numbers/strings; environment-specific values in source; **config that exists but is bypassed**. Inventory every env var: where read, where documented, where defaulted, and whether a missing value **fails loudly or silently degrades**.
-5. **AI/LLM-specific** — every prompt string (inline vs. externalized, versioned or not); hardcoded model IDs/temperatures/token limits; prompts built by concatenation with unescaped user input; missing output validation; **no token/cost accounting, no timeouts, no fallback**; prompt duplication; **any regression test for prompt behavior at all**. → Feed every literal here into the Gate 3.2 census.
+5. **AI/LLM-specific** — every prompt string (inline vs. externalized, versioned or not); hardcoded model IDs/temperatures/token limits; prompts built by concatenation with unescaped user input; missing output validation; **no token/cost accounting, no timeouts, no fallback**; prompt duplication; **any regression test for prompt behavior at all**. → Feed every literal here into the Check 3.2 census.
 6. **Error handling** — swallowed exceptions; errors logged then execution continues into an invalid state; missing timeouts/retries/backoff; partial-failure behavior and idempotency; silent failures.
 7. **Security & secrets** — committed secrets (**check history, not just HEAD**); injection surfaces; AuthZ at one chokepoint vs. scattered; dependency vulnerabilities; unpinned actions/packages; PII or credentials in logs.
 8. **Data & state** — schema/code drift; unapplied or unwritten migrations; N+1 queries; missing indexes; shared mutable global state; concurrency hazards.
@@ -181,7 +176,7 @@ Run deterministic inventories **directly** — anything `grep`, `wc`, or `git lo
 
 Only three things:
 - **Verified bugs** — with the executed evidence
-- **Open decisions** — Gate 5 format
+- **Open decisions** — Check 5 format
 - **The do-not-touch list** — what looks wrong and is deliberately correct
 
 Length is a cost **only in this zone**.
@@ -202,7 +197,7 @@ Modules, real dependencies, where layering breaks. Save durable diagrams that ar
 
 ### D. Inventories — a floor, not a ceiling
 
-Every env var; every boundary literal with its Gate-3.2 verdict; every hardcoded constant worth extracting; every prompt with its location; every dead symbol.
+Every env var; every boundary literal with its Check-3.2 verdict; every hardcoded constant worth extracting; every prompt with its location; every dead symbol.
 
 **Every inventory carries a leave-alone column.** An inventory without negative space reads as a worklist and generates one issue per row instead of one per *problem*. The most valuable output of a 13-row swallowed-exception triage was the 11 rows saying *correct, do not touch*.
 
@@ -214,7 +209,7 @@ Ordered by (risk × blast radius) ÷ effort.
 
 ### F. What I did not examine
 
-Explicit. Cross-referenced against every Gate-4 absence claim.
+Explicit. Cross-referenced against every Check-4 absence claim.
 
 ---
 
@@ -238,7 +233,7 @@ Workspace principle: `audit-severity-by-sink-trace` (your engineering-principles
 
 **A finding that states a count must attach the full enumeration, or declare itself a spot-check with the bound unknown.** A sampled count and a total are indistinguishable to the reader, and produce fixes that look complete.
 
-This is the same rule as Gate 2's `SPOT-CHECKED (n/N)`, applied to findings rather than remedies — an independent audit retro reached it the same day from the opposite direction (reported 3 unstamped surfaces; exhaustive enumeration found 8).
+This is the same rule as Check 2's `SPOT-CHECKED (n/N)`, applied to findings rather than remedies — an independent audit retro reached it the same day from the opposite direction (reported 3 unstamped surfaces; exhaustive enumeration found 8).
 
 Workspace principle: `audit-cardinality-requires-enumeration` (your engineering-principles file).
 
@@ -248,7 +243,7 @@ Workspace principle: `audit-cardinality-requires-enumeration` (your engineering-
 
 Put the full corpus on the Desktop for human review and **open it in your editor**. Save durable artifacts (architecture diagrams the repo lacks) into the repo itself.
 
-Then build the issue graph per `occam/issue-graph-preflight.md` — epic + thin-slice children, one MoSCoW label each, native `blocked_by` edges (not prose), **`ready` applied last**, and only after the Gate-5 disclosure rules are satisfied.
+Then build the issue graph per `occam/issue-graph-preflight.md` — epic + thin-slice children, one MoSCoW label each, native `blocked_by` edges (not prose), **`ready` applied last**, and only after the Check-5 disclosure rules are satisfied.
 
 ---
 

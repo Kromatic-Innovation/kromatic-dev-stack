@@ -85,7 +85,7 @@ Quine reviews on the **draft PR** (default). Dorothy opens the PR with `gh pr cr
 
 ### 1. Coverage Thresholds
 Check project `AGENTS.md` or skill files for the exact targets. Apply the
-gate: if thresholds are not met, Gate 3 (GREEN → REVIEW) does not pass.
+gate: if thresholds are not met, the GREEN → REVIEW gate does not pass.
 
 ### 2. Test Quality — General
 Check that written tests:

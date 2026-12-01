@@ -13,7 +13,7 @@ the fix.
 This governs the **escalation packet** — the question you put to a human and
 the facts you hang it on. It does not govern issue-body authoring generally;
 an agent-authored issue body carrying an as-of date on load-bearing external
-state is a related but separate rule, tracked at an internal issue. Don't widen this
+state is a related but separate rule. Don't widen this
 doc into that one.
 
 ## The rule: verify before escalating, not before executing
@@ -56,6 +56,9 @@ decision-gating claim in the packet carries an explicit tag:
   is what it returned.
 - **`(from issue body, written <date>)`** — you did not re-check; this is
   what the issue said when it was filed, and it may have drifted.
+- **`inferred`** — a lane's runtime or live-state claim ("live", "fixed",
+  "wired", "passing") that arrived without `verified_by:`. Relay it to the
+  human as unconfirmed, and relay what the lane said it did not check.
 
 Formatting convention: put the tag in parentheses immediately after the
 claim, same line, so the reader never has to hunt for which is which.
@@ -77,7 +80,7 @@ facts.
 ## Plain language
 
 No term that exists only inside your own model of the system. If a word
-names something you built or reasoned your way to — an internal component
+names something you built or reasoned your way to — a component
 name, a mechanism you've been calling by shorthand all session — either use
 the plain-English description instead, or define the term inline the first
 time you use it.
@@ -122,7 +125,7 @@ later).
 ```
 
 This is the same shape as the trade-off table that got a decisive answer in
-the an internal issue retro, reduced to the pattern.
+a past retro, reduced to the pattern.
 
 ## Escalate the outcome, not the mechanism
 
@@ -178,7 +181,7 @@ arrives as a written artifact to go read on their own time — a file on
 disk, a long doc, a report to review later — does not get answered; a
 question asked directly, inline, in plain language, gets answered
 immediately and decisively. This has now been reported twice in the same
-arc (an internal issue retro; an earlier session already said as much when asked to
+arc (a past retro; an earlier session already said as much when asked to
 read a delivered document instead of being asked directly), which makes it
 a standing preference, not a one-off to rediscover each time context
 resets.

@@ -48,7 +48,7 @@ Then invoke a persona by name — `/perlman`, `/occam`, `/dorothy` — or let yo
 
 ## What to install first
 
-Don't install all seven on day one — that's seven unfamiliar processes at once. But "start with one" isn't right either, because the roles are not equally independent.
+Don't install all twelve on day one — that's a dozen unfamiliar processes at once. But "start with one" isn't right either, because the roles are not equally independent.
 
 **The reviewers stand alone.** `/quine`, `/zaha`, `/eiko`, and `/aristotle` attach to work that already exists — a diff, a pull request, a shipped change. Each produces a complete result by itself and hands its findings to you if no orchestrator is installed. **Any one of these is a safe first install.**
 

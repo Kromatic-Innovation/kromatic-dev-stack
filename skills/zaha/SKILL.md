@@ -245,9 +245,9 @@ Autonomous mode activates when ALL conditions are met:
 - No human is available for interactive prompts
 
 ### Behavior changes
-- Read spec.md/plan.md for existing technical constraints instead of asking
+- Read the feature spec and technical-plan doc for existing technical constraints instead of asking
 - Apply the Specify trigger rule mechanically from Gate 1's classification and the touched-surface heuristics (module boundary, schema/migration, cross-service call path, repo-split question) — no human confirmation needed to decide whether Specify fires
-- Produce the Specify deliverable directly into `plan.md` without waiting for confirmation
+- Produce the Specify deliverable directly into the technical-plan doc without waiting for confirmation
 - Log all decisions, re-slice verdicts, and flags to the session ledger
 
 ### Guardrails

@@ -9,7 +9,7 @@ These compute three Bayesian outputs from per-arm conversion counts:
 - `p_moves_needle` — posterior probability the lift is ≥ the experiment's MDE.
 - `expected_value` — point-estimate lift × traffic-in-window.
 
-Inputs are the same per-arm `views`, `conversions`, and window dates that
+Templates 1 and 3 are BigQuery adapter SQL (event names such as `cta_modal_view` are examples); Template 2 is source-neutral. Inputs are the same per-arm `views`, `conversions`, and window dates that
 `ab_results_latest` already exposes. The new outputs are derivations of those
 counts, not new measurements.
 
@@ -175,28 +175,18 @@ def decide(result, brief):
 
 ## Worked example
 
-Suppose `a product repo_2e_launch_valueprop` reads out at hard-launch with:
+Suppose a value-proposition test reads out at hard-launch with:
 
 - Arm A (control, method-first): 12,400 views, 893 conversions (7.20%)
 - Arm B (AI-native): 12,150 views, 1,021 conversions (8.40%)
 - MDE from brief: 15% relative lift
 - Decision threshold from brief: 0.70
 
-Compute (sidecar):
+Compute (sidecar; reproduced with 400k Monte Carlo draws, seed 42, and a normal approximation, z = 3.51 giving 0.9998):
 
-- `p_winner = 0.987` — Arm B almost certainly beats Arm A.
-- `p_moves_needle = 0.62` — moderate evidence the lift hits the 15% bar (point-estimate is 16.7% relative).
+- `p_winner = 1.00` (0.9998) — Arm B almost certainly beats Arm A.
+- `p_moves_needle = 0.63` — moderate evidence the lift hits the 15% bar (point-estimate is 16.7% relative).
 - `expected_value = 24550 × 0.012 ≈ 295` additional conversions on the next equivalent window.
 
 Decision: `ship_winner` — `p_winner ≥ 0.70` AND `p_moves_needle ≥ 0.60`. Flip to
 Arm B; campaign continues per the workstream's kill-criteria.
-
-## Backfill order
-
-1. Wire Template 1 into Aristotle's `experiment-design` query library (existing
-   `query-library.md` gets a cross-reference here).
-2. Stand up the sidecar (Template 2) — a Python notebook or Cloud Function
-   that takes a JSON of per-arm counts and returns the decision object.
-3. Ship Template 3 as the SQL fallback for one-off readouts.
-
-

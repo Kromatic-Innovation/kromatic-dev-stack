@@ -1,3 +1,17 @@
+# Adapter: GA4 + BigQuery
+
+One worked adapter for the tool-neutral contract in [metric-contract.md](metric-contract.md). Project, dataset, view, route and event names below (e.g. `lead_soft_newsletter_subscribed`) are **examples** from one publisher's site; replace them with yours.
+
+## Contract mapping
+- `denominator` = `visitor_users`: distinct `user_pseudo_id` with `session_start` in window
+- `numerator` = `any_lead_users`: distinct users with any `lead_*` event (also `soft_lead_users` = `lead_soft_newsletter_subscribed`, `hard_lead_users` = `lead_hard_contact_submitted`)
+- Default `data_source`: `<your-analytics-project>` (production); staging only on request.
+- Allowed views: `<your_reporting_dataset>.v_domain_conversion_daily`, `v_route_conversion_daily`, `v_route_prioritization_latest_14d`, `dim_route_owner`, `ab_results_latest` (AB questions; zero rows means say "no active AB data"). Query raw `events_*` only for explicit raw verification.
+- If Bayesian fields are missing from `v_route_prioritization_latest_14d`, derive them from `v_route_conversion_daily` counts.
+
+## Writing an adapter for another source
+An adapter must supply: (1) the `numerator` and `denominator` definitions and their unit; (2) the system of record to reconcile against; (3) a query per question type, returning counts and explicit window dates; (4) per-arm counts for experiments; (5) the ownership table, if ranking by owner. Everything else (priors, bands, decisions) stays in the contract.
+
 # Query Library (BigQuery)
 
 Use placeholders:

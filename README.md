@@ -15,11 +15,13 @@
   <img src="docs/images/robot-team-hero.png" width="900" alt="A team of Kromatic robots working together">
 </p>
 
-**Quickstart — copy and paste this prompt into your agent of choice:**
+**Needs:** Claude Code (with subagents), `git`, an authenticated `gh`, and Node 18+. Details in [INSTALL.md](INSTALL.md#prerequisites).
+
+**Quickstart — copy and paste this prompt into Claude Code:**
 
 ```
 Please set up the kromatic-dev-stack for me. First, run:
-git clone https://github.com/Kromatic-Innovation/kromatic-dev-stack
+git clone --branch main https://github.com/Kromatic-Innovation/kromatic-dev-stack
 Then read README.md, INSTALL.md, and ASSUMPTIONS.md in the clone, read
 `skills/harness-adopt/SKILL.md` from the clone and follow it: assess how my
 team already works, tell me which roles are worth installing and which to
@@ -182,7 +184,7 @@ We're happy to talk through adoption whether or not you're a client — includin
 
 ## Contributing
 
-CI runs `node scripts/check-bundle.mjs` (and the unit tests) on every pull request. The checker keeps the bundle self-contained: it flags private names, references to skills not shipped in `skills/`, and `scripts/` or `docs/` paths that neither exist in the repo nor are described in `ASSUMPTIONS.md`. If it fails, fix the reference. If the problem is a known one listed in `scripts/check-bundle.baseline`, delete its baseline line once you've fixed it. Never add baseline lines without review — the baseline may only shrink; see the header of `scripts/check-bundle.mjs`.
+CI runs `node scripts/check-bundle.mjs` (and the unit tests) on every pull request. Run the same checks locally with `node --test skills/quine/lib/*.test.mjs scripts/check-bundle.test.mjs` and `node scripts/check-bundle.mjs`. The checker scans README, INSTALL, ASSUMPTIONS, `skills/` and `docs/`, and flags private names, references to skills not shipped in `skills/`, and `scripts/` or `docs/` paths that neither exist in the repo nor are described in `ASSUMPTIONS.md`. If it fails, fix the reference. If the problem is a known one listed in `scripts/check-bundle.baseline`, delete its baseline line once you've fixed it. Never add baseline lines without review — the baseline may only shrink; see the header of `scripts/check-bundle.mjs`.
 
 ## License
 

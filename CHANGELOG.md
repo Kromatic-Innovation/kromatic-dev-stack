@@ -16,7 +16,7 @@ fixes are accepted, new features are unlikely.
 
 **Summary**
 
-- **Breaking and behaviour changes.** Occam's gates are renumbered 0 to 7
+- **BREAKING: behaviour changes.** Occam's gates are renumbered 0 to 7
   (closeout was Gate 8, now Gate 7) and the repo-audit sub-skill calls its
   steps checks, not gates. Retro writes its log entry by default, files
   nothing unless a finding meets its filing rule, sizes its reviewer panel to
@@ -34,8 +34,8 @@ fixes are accepted, new features are unlikely.
 - `CHANGELOG.md` (this file).
 - CI: a `CI Required` check on pull requests and on pushes to `develop` and
   `main`. It runs the Quine findings-log unit tests and
-  `scripts/check-bundle.mjs`, which fails on references an outside reader
-  cannot resolve: private names, skills not shipped in `skills/`, and script or
+  `scripts/check-bundle.mjs`, which fails on references in README, INSTALL,
+  ASSUMPTIONS, `skills/` and `docs/` that an outside reader cannot resolve: private names, skills not shipped in `skills/`, and script or
   doc paths that `ASSUMPTIONS.md` does not describe. Known problems live in
   `scripts/check-bundle.baseline`, which can only shrink. It is empty at this
   release.
@@ -66,7 +66,8 @@ fixes are accepted, new features are unlikely.
 - README: the real dependency set, a supporting-skills table, gates that match
   Occam, the canonical install prompt, and a maintenance status section.
 - INSTALL and harness-adopt: one install prompt, real dependency sets,
-  prerequisites, infrastructure setup and a smoke test. harness-adopt no longer
+  prerequisites, infrastructure setup and a smoke test. The install prompt
+  clones the released `main` branch, not the `develop` integration branch. harness-adopt no longer
   recommends Perlman as a solo first install.
 
 ### Removed

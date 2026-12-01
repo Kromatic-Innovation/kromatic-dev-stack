@@ -9,7 +9,7 @@ Check these before you start:
 - [ ] **Claude Code, with subagents.** This is the agent the skills are tested with. Occam's dispatch and Retro's reviewer panel assume it can spawn subagents.
 - [ ] **`git`.**
 - [ ] **`gh`, authenticated** (`gh auth status`). Issues, pull requests, labels, and CI checks all go through it.
-- [ ] **Node 18+** (`node --version`). Quine's findings log and the repo checks (`node scripts/check-bundle.mjs`) run on it.
+- [ ] **Node 18+** (`node --version`; CI runs Node 22). Quine's findings log and the repo checks (`node scripts/check-bundle.mjs`) run on it.
 - [ ] **The stacks the TDD skills assume**: Python/FastAPI (pytest) for backend and React/Next.js for frontend. Other stacks work, but you will edit `tdd-test-writer` and `tdd-implementation`.
 
 ## The guided install (recommended)
@@ -18,7 +18,7 @@ Paste this prompt into your agent. It clones the repo itself, and `harness-adopt
 
 ```
 Please set up the kromatic-dev-stack for me. First, run:
-git clone https://github.com/Kromatic-Innovation/kromatic-dev-stack
+git clone --branch main https://github.com/Kromatic-Innovation/kromatic-dev-stack
 Then read README.md, INSTALL.md, and ASSUMPTIONS.md in the clone, read
 `skills/harness-adopt/SKILL.md` from the clone and follow it: assess how my
 team already works, tell me which roles are worth installing and which to

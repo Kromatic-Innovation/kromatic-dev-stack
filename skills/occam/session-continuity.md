@@ -2,7 +2,7 @@
 
 Companion to `occam/SKILL.md` Gate 0. Read at intake, and again whenever context balloons mid-orchestration. Rules and templates only — the incident history that justified this gate lives in your retro log, not here.
 
-**Re-read the guard set at every checkpoint.** A guard that lands mid-session (a new `scripts/gh-*-ready.sh` check, a new hook, a new policy line) only binds the session it was written for if that session actually re-reads it. A guard existing is not the same as a guard being applied — the 12-minute miss in the 2026-07-29 retro was a guard that landed before the session ended but was never re-read by it. At every point this file is consulted (intake, context-balloon re-check, and immediately before acting on any of the three outcomes below), re-check for guards that landed since the session started, not just the guard set as of intake.
+**Re-read the guard set at every checkpoint.** A guard that lands mid-session (a new readiness check, a new hook, a new policy line) only binds the session it was written for if that session actually re-reads it. A guard existing is not the same as a guard being applied — the 12-minute miss in the 2026-07-29 retro was a guard that landed before the session ended but was never re-read by it. At every point this file is consulted (intake, context-balloon re-check, and immediately before acting on any of the three outcomes below), re-check for guards that landed since the session started, not just the guard set as of intake.
 
 ## What this gate is for
 

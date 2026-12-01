@@ -11,6 +11,8 @@ verified: false
 
 Audit one repository. Produce **two artifacts for two different readers**, and **fix nothing**.
 
+Gate numbers in this file are local to this sub-skill; Occam's own gates are defined in `occam/SKILL.md`.
+
 | Artifact | Reader | Shape |
 |---|---|---|
 | **Decision sheet** | A human deciding what to fund | ≤1 screen, read linearly |
@@ -42,34 +44,29 @@ If the branch you were pointed at is behind or its remote is gone, **switch refs
 
 **Before emitting the report**, run an exhaustive sweep over every citation and **paste the output**. The sweep **compares the quoted text against the source line** — an emptiness test is not a comparison, and a script that only tests emptiness reproduces the very affordance this gate exists to kill.
 
-Build `citations.tsv` **mechanically from the emitted report** — one row per citation, `path:line<TAB>the quoted text as the report states it`. Never hand-transcribe the quoted column from the source file: that reads the answer off the thing under test and the check passes trivially.
+Write each citation in the report on one line ending in its closing quote: `` `path:line` "quoted text" ``. Build `citations.tsv` **mechanically from the emitted report**; never hand-transcribe the quoted column from the source file, which reads the answer off the thing under test. The check prints `checked N of M` (N = rows verified, M = citations in the report) and exits non-zero on an empty or missing file, a final row with no trailing newline (`while read` silently drops it), a subset of the report's rows, or any mismatch.
 
 ```bash
-# citations.tsv — extracted FROM THE REPORT, not retyped from source
+# usage: cite-check.sh report.md [citations.tsv]
+report=$1; tsv=${2:-citations.tsv}; re='`[^`]+:[0-9]+` ".*"$'
+[ -n "$2" ] || grep -E "$re" "$report" | sed -E 's/.*`([^`]+:[0-9]+)` "(.*)"$/\1'$'\t''\2/' > "$tsv"
+M=$(grep -cE "$re" "$report")
+[ -s "$tsv" ] || { echo "FAIL: $tsv empty or missing"; exit 1; }
+[ -z "$(tail -c1 "$tsv")" ] || { echo "FAIL: last row has no trailing newline"; exit 1; }
 norm() { printf '%s' "$1" | tr -s '[:space:]' ' ' | sed 's/^ //; s/ $//'; }
-
-fail=0
+N=0; fail=0
 while IFS=$'\t' read -r c quoted; do
-  f=${c%:*}; l=${c##*:}          # ##*: — a path may contain a colon; the line number is the last field
-  txt=$(sed -n "${l}p" "$f")
-  if [ -z "$txt" ]; then
-    echo "EMPTY/BAD   $c"; fail=$((fail+1)); continue
-  fi
-  if [ "$(norm "$txt")" != "$(norm "$quoted")" ]; then
-    echo "MISMATCH    $c"
-    echo "  report: $quoted"
-    echo "  source: $txt"
-    fail=$((fail+1))
-  fi
-done < citations.tsv              # redirect, not a pipe — a pipe subshells the loop and loses $fail
-
-echo "citations: $fail failed"
-[ "$fail" -eq 0 ] || exit 1        # non-zero is what makes this a gate rather than a log
+  f=${c%:*}; l=${c##*:}                 # a path may contain a colon; the line number is the last field
+  txt=$(sed -n "${l}p" "$f"); N=$((N+1))
+  [ -n "$txt" ] && [ "$(norm "$txt")" = "$(norm "$quoted")" ] || { echo "MISMATCH $c"; fail=$((fail+1)); }
+done < "$tsv"                           # redirect, not a pipe: a pipe subshells the loop and loses $fail
+echo "checked $N of $M"
+[ "$M" -gt 0 ] && [ "$N" -eq "$M" ] && [ "$fail" -eq 0 ] || exit 1   # non-zero makes this a gate, not a log
 ```
 
 Only whitespace is normalized. A citation whose quoted text differs from its line in any other way is a **wrong citation**, not a formatting difference. A grep for citations *missing* a line number catches exactly one failure mode and cannot catch a **wrong** number — which is the failure mode that actually occurs, because wrong numbers come from inference and missing ones come from haste.
 
-**Before this check gates anything, seed one known-bad citation and confirm it goes red.** The discriminating seed is a citation pointing at a **wrong but non-empty line of unrelated code** — it must report `MISMATCH`. An empty-line seed proves nothing here: the pre-fix script already caught that one, and it is not the failure that occurs. A check that has never reported a failure is not a check — it is indistinguishable from a check that never ran. (`quine/SKILL.md` §silent-pass, an internal issue; `occam/verify-by-running.md`.)
+**Before this check gates anything, seed one known-bad citation and confirm it goes red.** The discriminating seed is a citation pointing at a **wrong but non-empty line of unrelated code** — it must report `MISMATCH`. An empty-line seed proves nothing here: the pre-fix script already caught that one, and it is not the failure that occurs. A check that has never reported a failure is not a check — it is indistinguishable from a check that never ran. (See `quine/SKILL.md` §silent-pass and `occam/verify-by-running.md`.)
 
 ### 1.2 A batch delta is a halt
 
@@ -110,7 +107,7 @@ Each gets a verdict, backed by **current documentation or a live probe**:
 
 | Verdict | Meaning |
 |---|---|
-| `still accepted` | Verified against current docs/probe |
+| `still accepted` | Verified against current docs or a live probe |
 | `rejected` | The provider now errors on this |
 | `deprecated` | Works, but on a removal path |
 

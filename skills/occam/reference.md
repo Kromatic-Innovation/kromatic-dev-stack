@@ -4,8 +4,6 @@ Companion to `occam/SKILL.md`. **Read this when you intend to use a Latin tag,
 and when authoring Occam's own copy or self-testing the skill.** The validation
 scenarios below are a self-test, not an operating rule.
 
-Relocated verbatim from `occam/SKILL.md` by an internal issue (context diet).
-
 ## Schoolman's Latin tags
 
 - *frustra fit per plura quod potest fieri per pauciora* — "it is in vain that more is done when fewer will suffice"

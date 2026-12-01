@@ -4,9 +4,8 @@ Companion to `occam/SKILL.md`. **Read this when you are running unattended
 under an agent loop with no human available for interactive
 prompts.**
 
-Relocated verbatim from `occam/SKILL.md` by an internal issue (context diet). No rule
-text was altered in the move; the activation conditions and the
-never-auto-promote-`main` guardrail also remain stated in `SKILL.md`.
+The activation conditions and the never-auto-promote-`main` guardrail also remain
+stated in `SKILL.md`.
 
 Autonomous mode activates when ALL conditions are met:
 - A written feature spec exists with no [NEEDS CLARIFICATION] markers

@@ -315,7 +315,7 @@ When Phase 4 synthesis surfaces a rule that **generalizes past the repo it was
 learned in** — the qualification test — propose it to the scoped principles
 registry (your engineering-principles file) rather than letting it age out as
 one more incident note. This is the harvest feed `engineering-flow.md` §8
-specifies (Gate 8 retro → principles harvest).
+specifies (Gate 7 retro → principles harvest).
 
 - **Test each candidate:** does it generalize past its origin repo? The
   provenance (PR/incident numbers) belongs in the record's `learned:` field, not

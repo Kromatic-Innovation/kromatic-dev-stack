@@ -23,6 +23,19 @@ Run long tests and builds in the foreground. A lane that backgrounds a job and e
 its turn is stalled, not dead. An orchestrator can resume it with SendMessage, but
 that costs an extra round trip. With no orchestrator, nobody resumes it.
 
+## Stack defaults
+
+The Frontend and Backend sections below are written for one stack: React/Next.js
+(yarn, Jest, TypeScript, ESLint, MUI) and Python/FastAPI (pytest, black, flake8,
+async SQLAlchemy, Pydantic v2, Alembic). Every command, tool and convention in
+those sections is a **default**: each one is marked where it appears, with a
+note on what to substitute. Everything above the Frontend section (workflow,
+the regression-gate rule, done criteria, the PR-ready boundary) is stack-neutral
+and applies as written.
+
+No command in this skill is platform-specific. They run in any POSIX shell. For
+the platform assumptions elsewhere in the bundle, see ASSUMPTIONS.md → Platform.
+
 ## Role
 Owns source files across frontend and backend. In the TDD workflow, implements code
 to make pre-written failing tests pass (GREEN phase). Does not write test files —
@@ -71,9 +84,15 @@ have caught the bug.
 ### File Ownership
 - Source files: components, pages, hooks, lib (excluding lib/test/), theme
 - Mocks, stories, synthetic monitoring checks
-- Config: jest config, next config, tsconfig, eslint config
+- Config: jest config, next config, tsconfig, eslint config (**default:**
+  substitute your framework, runner and linter config files)
 
 ### Quality Checks
+
+> **Default:** yarn + Jest + TypeScript + ESLint. Substitute your package
+> manager (`npm test --`, `pnpm test`), your runner's run-once flag, and your
+> linter. Without TypeScript, drop the `tsc` line and the note below it.
+
 ```bash
 yarn test --watchAll=false   # All tests pass
 yarn tsc --noEmit            # No TypeScript errors
@@ -90,6 +109,10 @@ yarn lint                    # No ESLint errors
 - `data-testid` on any element tests need to target: key buttons, links, form fields, sections, modals, list items
 
 ### Code Style
+
+> **Default:** these conventions, including MUI and Emotion for styling. Follow
+> your repo's own style guide and component library where it differs.
+
 - TypeScript strict mode; full type annotations; no `any` without justification
 - Functional components; React.memo where beneficial
 - Styling: MUI `sx` prop for one-offs; Emotion `styled()` for reusable styles
@@ -106,9 +129,15 @@ yarn lint                    # No ESLint errors
 
 ### File Ownership
 - Source files: routers, managers, db, schemas, auth, utils, integrations, workers
-- Must also never touch: Alembic migration files (autogenerate only; never hand-edit existing migrations)
+- Must also never touch: Alembic migration files (autogenerate only; never hand-edit existing migrations).
+  **Default:** Alembic. With another migration tool, the rule is the same: never
+  hand-edit a migration that has already been applied.
 
 ### Quality Checks
+
+> **Default:** pytest + black + flake8. Substitute your repo's runner,
+> formatter and linter (for example `ruff format --check .` and `ruff check .`).
+
 ```bash
 pytest tests    # All tests pass
 black .         # No-op (code already formatted)
@@ -116,6 +145,12 @@ flake8 .        # No lint errors
 ```
 
 ### Architecture Layers
+
+> **Default:** the FastAPI router → manager → DAO layering, with Pydantic v2
+> schemas and SQLAlchemy. Map these onto your framework's layers (views/services,
+> controllers/repositories). Keep the thin entry layer and a separate data-access
+> layer.
+
 - **Routers** (thin): validate input → call manager → return response
 - **Managers** (business logic): own business logic; hold DB API instances as class attributes
 - **db_api / DAO**: all SQLAlchemy queries; return ORM models
@@ -128,11 +163,19 @@ flake8 .        # No lint errors
 - One session per request
 
 ### ORM Safety
+
+> **Default:** SQLAlchemy loader names. With another ORM, use its eager-loading
+> equivalent (Django `select_related` / `prefetch_related`).
+
 - Eager-load relationships with `selectinload` / `joinedload`
 - Never access relationships after session close
 - Build nested trees manually in manager layer
 
 ### Code Style
+
+> **Default:** Black and Flake8 settings. Follow your repo's formatter and
+> linter config where it differs.
+
 - Black formatter (120-char line length)
 - Flake8 with import-order, quotes, naming plugins
 - Full type hints on all signatures

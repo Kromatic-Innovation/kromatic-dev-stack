@@ -25,7 +25,19 @@ Run long tests and builds in the foreground. A lane that backgrounds a job and e
 its turn is stalled, not dead. An orchestrator can resume it with SendMessage, but
 that costs an extra round trip. With no orchestrator, nobody resumes it.
 
-## Modes 
+## Stack defaults
+
+The Frontend and Backend sections below are written for one stack: React/Next.js
+(yarn, Jest, Testing Library, TypeScript) and Python/FastAPI (pytest, black,
+flake8). Every command, tool and layout in those sections is a **default**: each
+one is marked where it appears, with a note on what to substitute. Everything
+above the Frontend section (modes, workflow, the regression-gate rule, done
+criteria) is stack-neutral and applies as written.
+
+No command in this skill is platform-specific. They run in any POSIX shell. For
+the platform assumptions elsewhere in the bundle, see ASSUMPTIONS.md → Platform.
+
+## Modes
 
 This skill supports two invocation modes. The orchestrator (Occam) selects which one when dispatching.
 
@@ -90,6 +102,12 @@ Track overall thresholds and per-module coverage; report delta to orchestrator.
 ## Frontend (React / Next.js)
 
 ### Test Runner Commands
+
+> **Default:** yarn + Jest + TypeScript. Substitute your package manager
+> (`npm test --`, `pnpm test`) and your runner's run-once and coverage flags
+> (Vitest: `vitest run`, `vitest run --coverage`). Without TypeScript, drop the
+> `tsc` line and the note below it.
+
 ```bash
 yarn test --watchAll=false             # Run full suite
 yarn test --watchAll=false --coverage  # With coverage
@@ -101,6 +119,10 @@ yarn tsc --noEmit                      # TypeScript check — ALWAYS run after w
 > reporting green.
 
 ### Query Priority
+
+> **Default:** Testing Library query names. With another library, keep the order
+> and use its equivalents (Playwright: `getByRole`, `getByLabel`, `getByTestId`).
+
 1. `getByRole` (preferred — semantic)
 2. `getByLabelText`
 3. `getByTestId`
@@ -110,6 +132,11 @@ yarn tsc --noEmit                      # TypeScript check — ALWAYS run after w
 > Testid is a fallback for elements without stable accessible names.
 
 ### Test File Location
+
+> **Default:** the Next.js pages-router layout. Substitute your framework's
+> test locations. What carries over is the rule: tests never live in a routable
+> directory (`pages/`, `app/`), where the framework would serve them.
+
 | What | Where |
 |------|-------|
 | Component test | Next to source: `components/Foo/Foo.test.tsx` |
@@ -120,13 +147,19 @@ yarn tsc --noEmit                      # TypeScript check — ALWAYS run after w
 Assert elements are reachable by role and accessible name before using testid.
 
 ### Quality Checks (Phase 2)
-- `yarn tsc --noEmit` — no TypeScript errors in test files
+- `yarn tsc --noEmit` — no TypeScript errors in test files (**default:**
+  substitute your type checker, or skip this check without one)
 
 ---
 
 ## Backend (Python / pytest)
 
 ### Test Structure
+
+> **Default:** this directory layout, with testcontainers for the real database.
+> Substitute your repo's layout and database fixture (a shared test database, an
+> in-memory engine). Keep the split between mocked and real-database tests.
+
 | Directory | Purpose |
 |-----------|---------|
 | `tests/unit/` | Mocked; no DB required |
@@ -134,6 +167,11 @@ Assert elements are reachable by role and accessible name before using testid.
 | `tests/api/` | HTTP endpoint tests |
 
 ### Pytest Markers
+
+> **Default:** this marker set. Use the markers registered in your repo's pytest
+> config instead; with another runner, use its tagging (JUnit `@Tag`, Go build
+> tags, Vitest/Jest `describe` names).
+
 - `@pytest.mark.unit` — mocked, no DB
 - `@pytest.mark.integration` — real DB
 - `@pytest.mark.api` — HTTP endpoint
@@ -144,6 +182,11 @@ Assert elements are reachable by role and accessible name before using testid.
 - `@pytest.mark.parallel_safe` — explicitly safe to parallelize
 
 ### Unit Test Pattern
+
+> **Default:** pytest-asyncio and pytest-mock against an async manager. For
+> synchronous code, drop `@pytest.mark.asyncio` and `AsyncMock`; in another
+> language, use its mocking library.
+
 ```python
 @pytest.mark.asyncio
 @pytest.mark.unit
@@ -158,6 +201,8 @@ individual tests.
 
 ### Quality Checks (Phase 2)
 - `black tests/` and `flake8 tests/` — formatting and lint on test files
+  (**default:** substitute your repo's formatter and linter, for example
+  `ruff format tests/` and `ruff check tests/`)
 
 ---
 

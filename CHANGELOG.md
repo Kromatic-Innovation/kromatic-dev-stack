@@ -6,6 +6,13 @@ All notable changes to this bundle are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `tdd-test-writer` and `tdd-implementation` mark their stack-specific commands,
+  tools and layouts (React/Next.js, Python/FastAPI) as defaults, each with a
+  note on what to substitute. A new "Stack defaults" section in each skill says
+  which parts are stack-neutral and that no command in them is platform-specific.
+
 ## [1.0.0] - 2026-12-01
 
 First tagged release, and the maintenance-stable baseline. Earlier copies of

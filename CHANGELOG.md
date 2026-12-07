@@ -11,6 +11,10 @@ All notable changes to this bundle are recorded here. The format follows
 - CI runs on `merge_group` events, so `develop` can require a merge queue.
   A test in `scripts/ci-workflow.test.mjs` checks the trigger and that no CI
   step reads pull-request-only context unguarded.
+- `.github/workflows/promote-main.yml` fast-forwards `main` from `develop` when
+  dispatched by hand, after checking `CI Required` passed on the promoted commit.
+  CI gains a `workflow_dispatch` trigger, which the promotion uses when that
+  commit has no `CI Required` result of its own.
 
 ### Changed
 

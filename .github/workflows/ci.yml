@@ -4,6 +4,11 @@ on:
   pull_request:
   push:
     branches: [develop, main]
+  # A merge queue tests each batch on a merge_group event. The required
+  # check must report there too, or every queued PR waits until the queue
+  # times out. No step reads PR-only context, so no step needs a guard.
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read

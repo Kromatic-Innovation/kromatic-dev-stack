@@ -49,3 +49,17 @@ test('no concurrency group is keyed on PR-only context', () => {
     assert.doesNotMatch(g, /github\.head_ref|pull_request\.number|github\.event\.number/, `unsafe concurrency group: ${g}`);
   }
 });
+
+test('ci.yml can be dispatched by the promotion workflow', () => {
+  assert.match(onBlock(ci), /^ {2}workflow_dispatch:/m);
+});
+
+test('promote-main.yml is workflow_dispatch-only and gates on CI Required', () => {
+  const promote = readFileSync(join(root, '.github/workflows/promote-main.yml'), 'utf8');
+  const triggers = [...onBlock(promote).matchAll(/^ {2}([a-z_]+):/gm)].map((m) => m[1]);
+  assert.deepEqual(triggers, ['workflow_dispatch']);
+  assert.match(promote, /select\(\.name == "CI Required"\)/);
+  // Promotes develop to main only.
+  assert.match(promote, /\$SOURCE_BRANCH" != "develop"/);
+  assert.match(promote, /\$TARGET_BRANCH" != "main"/);
+});

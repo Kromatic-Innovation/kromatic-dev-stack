@@ -9,6 +9,9 @@ on:
   # times out. No step reads PR-only context, so no step needs a guard.
   merge_group:
     types: [checks_requested]
+  # promote-main.yml dispatches this workflow when the commit it promotes
+  # has no `CI Required` result of its own.
+  workflow_dispatch:
 
 permissions:
   contents: read
